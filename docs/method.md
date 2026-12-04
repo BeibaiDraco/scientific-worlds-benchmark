@@ -1,6 +1,16 @@
-# What the Astra score counts
+# Scoring and evidence
 
 A session earns one point when all eight devices meet their targets on all 100,000 deployment frames per device and have positive startup capital. The simulator sets the result. Alternative representations and direct search earn the same credit. M gives the sparse fourth-order form of the microscopic response, leaving its coefficients and organization unknown. N0 gives the operating rules. F adds knowledge of the structural family and the existence of affordable controllers. It still leaves the sampled wiring unknown.
+
+## Matched M comparison
+
+Astra 6.0 Max and Claude Opus 5.5 Max each received the same 15 neural-worded M worlds, five each of S, B and C. The score is 100 times successful deliveries divided by 15. Both models scored 0/15, with all 15 outcomes resolved for each model. Opus was evaluated only under M. These results describe this particular bank. The follow-up plan was written after the Astra outcomes and the first Opus session were known.
+
+The scientific limits per session were 12 active hours, 1.2 million generated tokens, 256 turns, 4,800 seconds of single-core worker CPU time, 2 GiB of worker memory and 5,200 simulated capital. Astra ran through Codex and Opus through Claude Code, each at max effort. An accepted continuation counts once. Opus S1 continued after a worker fault. C1 and S5 resumed after quota interruptions. In S2 a timed-out request produced conflicting token counts. The benchmark charged the larger count of 92,700 once against the original allowance and continued from 262 paid observations. The subscription charge for that request remains unknown.
+
+The offline score check pairs the registered Astra M rows with the Opus terminal scores by world label, checks complete coverage and recalculates both rates. The Opus data file includes a SHA-256 commitment to the original cumulative receipt. The public teaching case can be replayed separately. [Astra session ledger](../evidence/sessions.json) · [Opus per-world scores](../evidence/opus-m.json) · [Score checker](../evidence/report.py)
+
+## Historical Astra sessions
 
 | Scored sessions | M | N0 | F |
 |---|---:|---:|---:|

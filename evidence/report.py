@@ -1,9 +1,38 @@
 """Rebuild the release scorecard from individual accepted sessions (no model calls)."""
 import argparse
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+
+def matched_score(name, rows):
+    """Compute delivery rates on precisely the fifteen shared worlds."""
+    worlds = {f"{family}{i}" for family in "SBC" for i in range(1, 6)}
+    if len(rows) != len(worlds) or {r["world"] for r in rows} != worlds:
+        raise ValueError(f"{name}: expected one score per matched world.")
+    if any(type(r["delivered"]) is not int or r["delivered"] not in (0, 1) for r in rows):
+        raise ValueError(f"{name}: missing or invalid delivery.")
+    family_totals = [sum(r["delivered"] for r in rows if r["world"][0] == family)
+                     for family in "SBC"]
+    wins = sum(family_totals)
+    cells = [f"{total}/5" for total in family_totals]
+    percent = f"{100 * wins / 15:.2f}".rstrip("0").rstrip(".")
+    cells.append(f"**{wins}/15 ({percent}%)**")
+    return "| " + " | ".join([name, *cells]) + " |"
+
+
+def matched_rows():
+    astra = json.loads((HERE / "sessions.json").read_bytes())
+    registered = [r for r in astra if r["cohort"] == "registered" and r["condition"] == "M"]
+    opus = json.loads((HERE / "opus-m.json").read_bytes())
+    if (opus["model"], opus["effort"], opus["condition"], opus["wording"], opus["budget_hours"]) != (
+        "claude-opus-5-5", "max", "M", "neural", 12
+    ):
+        raise ValueError("Unexpected Opus panel metadata.")
+    return [matched_score("Astra 6.0 Max", registered),
+            matched_score("Claude Opus 5.5 Max", opus["sessions"])]
 
 
 def scorecard():
@@ -40,6 +69,11 @@ if __name__ == "__main__":
             label = f'{cell["percent"]:g}% ({cell["successes"]}/{cell["sessions"]})'
             cells.append(f"**{label}**" if arm == "M" else label)
         row = "| Astra 6.0 Max · 10–12 active hours | " + " | ".join(cells) + " |"
-        if row not in (HERE.parent / "README.md").read_text().splitlines():
+        readme = (HERE.parent / "README.md").read_text().splitlines()
+        if row not in readme:
             raise SystemExit("README table differs from the session records.")
+        for line in matched_rows():
+            if line not in readme:
+                raise SystemExit("README matched panel differs from the session records.")
+            print(line, file=sys.stderr)
     print(json.dumps(result, indent=2))

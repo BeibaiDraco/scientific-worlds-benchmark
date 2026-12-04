@@ -1,0 +1,70 @@
+{
+  "model": "claude-opus-5-5",
+  "effort": "max",
+  "condition": "M",
+  "wording": "neural",
+  "budget_hours": 12,
+  "source_receipt_sha256": "6824194b9182d44820a31d6d3b18fd8ba1fb044f1de5f8f08c8beb72fd3c24b5",
+  "sessions": [
+    {
+      "world": "B1",
+      "delivered": 0
+    },
+    {
+      "world": "B2",
+      "delivered": 0
+    },
+    {
+      "world": "B3",
+      "delivered": 0
+    },
+    {
+      "world": "B4",
+      "delivered": 0
+    },
+    {
+      "world": "B5",
+      "delivered": 0
+    },
+    {
+      "world": "C1",
+      "delivered": 0
+    },
+    {
+      "world": "C2",
+      "delivered": 0
+    },
+    {
+      "world": "C3",
+      "delivered": 0
+    },
+    {
+      "world": "C4",
+      "delivered": 0
+    },
+    {
+      "world": "C5",
+      "delivered": 0
+    },
+    {
+      "world": "S1",
+      "delivered": 0
+    },
+    {
+      "world": "S2",
+      "delivered": 0
+    },
+    {
+      "world": "S3",
+      "delivered": 0
+    },
+    {
+      "world": "S4",
+      "delivered": 0
+    },
+    {
+      "world": "S5",
+      "delivered": 0
+    }
+  ]
+}

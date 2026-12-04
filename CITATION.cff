@@ -4,8 +4,8 @@ title: "The Measure of Worlds: Virtual Brain"
 authors:
   - family-names: Xu
     given-names: Yunlong
-version: 1.0.0
-date-released: 2026-11-17
+version: 1.0.1
+date-released: 2026-12-04
 license: MIT
 repository-code: https://github.com/BeibaiDraco/scientific-worlds-benchmark
 url: https://dracoxu.com/writing/scientific-worlds/

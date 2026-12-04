@@ -1,4 +1,4 @@
-# The Measure of Worlds v1.0 · Virtual Brain
+# The Measure of Worlds · Virtual Brain
 
 **Can an AI decide what is worth measuring?** Virtual Brain is the first world in a benchmark for that question. An agent can stimulate any of 720 binary input neurons, set 20 auxiliary controls and record the activity at 20 readouts. Its job is to build a control circuit for each of eight brains and hold its assigned activity pattern through 100,000 random inputs. Research and construction share a budget. The agent chooses which questions to spend it on. In one successful run, Astra found a module of 32 neurons whose combined effect it could cancel with eight connections.
 
@@ -8,7 +8,18 @@ Finding a law between known variables is one scientific problem. Deciding which 
 
 ![A 32-neuron module. Six connections make two neurons share a state and two put partners in opposite states.](evidence/component.svg)
 
-## Astra 6.0 Max
+## Matched M results
+
+Each model received one session on each of the same 15 worlds, five per family. M supplies the microscopic response law. The agent still has to decide what to measure and turn its findings into eight working controllers.
+
+| Model | S | B | C | All M worlds |
+|---|---:|---:|---:|---:|
+| Astra 6.0 Max | 0/5 | 0/5 | 0/5 | **0/15 (0%)** |
+| Claude Opus 5.5 Max | 0/5 | 0/5 | 0/5 | **0/15 (0%)** |
+
+All 30 outcomes were scored. Each session had up to 12 active hours. The Opus comparison used the existing bank after Astra's results and the first Opus result were known. [Per-world Opus scores](evidence/opus-m.json) · [Method and accounting](docs/method.md#matched-m-comparison)
+
+## Historical Astra results
 
 | Model and session budget | **M · microscopic law** | N0 · operating rules | F · structural family |
 |---|---:|---:|---:|
@@ -18,20 +29,24 @@ The unit is a scored session. The row pools development, registered evaluation a
 
 ## Start here
 
-Python 3.11+ and its standard library are sufficient for all three free checks.
+Python 3.11+ and its standard library are sufficient for these free checks.
 
 ```sh
 git clone https://github.com/BeibaiDraco/scientific-worlds-benchmark.git
 cd scientific-worlds-benchmark
-git checkout v1.0.0
+git checkout v1.0.1
 python3 benchmark/runner/cli.py self-test
 python3 evidence/report.py --check
 python3 evidence/replay.py
 ```
 
-The first command after checkout checks the frozen engine, all nine prompt templates and the reference devices on three public worlds. The second recalculates delivery from the session records. The third replays the historical winning design on a relabelled teaching specimen with new public deployment streams. Expected result: eight working devices, eight verified wiring relations per device, two capital remaining at startup. All three use zero model calls.
+The first Python command checks the frozen engine, all nine prompt templates and the reference devices on three public worlds. The second verifies both the historical row and the matched panel against the session records. The third replays the historical winning design on a relabelled teaching specimen with new public deployment streams. Expected result: eight working devices, eight verified wiring relations per device, two capital remaining at startup. All three use zero model calls.
 
 ## Run an independent evaluation
+
+After cloning, you can give your coding agent this instruction:
+
+> Follow `docs/run.md`, verify the public runner and replay on my host, ask me which model and budget to use, then save the agreed run, score and replay records in a fresh run directory.
 
 On an unprivileged Linux host, install the worker dependencies and follow the short [Linux quickstart](docs/run.md). The included adapter talks to local or hosted chat-completions servers. Choose a condition, family and budget, and retain the run directory to replay the result. The participant gets its condition prompt, public worker files and paid observations. The judge, receipt log and model credentials live on the operator side.
 
@@ -46,6 +61,6 @@ This is a short public development session. For blind comparisons, precommit the
 
 ## Citation
 
-Xu, Y. (2026). *The Measure of Worlds: Virtual Brain* (Version 1.0.0) [Benchmark software]. [Versioned source](https://github.com/BeibaiDraco/scientific-worlds-benchmark/tree/v1.0.0).
+Xu, Y. (2026). *The Measure of Worlds: Virtual Brain* (Version 1.0.1) [Benchmark software]. [Versioned source](https://github.com/BeibaiDraco/scientific-worlds-benchmark/tree/v1.0.1).
 
 [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)

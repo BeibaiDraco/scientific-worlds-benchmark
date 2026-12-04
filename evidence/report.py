@@ -1,7 +1,6 @@
 """Rebuild the release scorecard from individual accepted sessions (no model calls)."""
 import argparse
 import json
-import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -55,25 +54,35 @@ def scorecard():
                 r["world"] for r in rows if r["condition"] == "M" and r["delivered"]})}
 
 
+def publication_scores(historical):
+    """Compute each model's current pool directly from its scored session ledger."""
+    astra = historical["conditions"]["M"]
+    opus = json.loads((HERE / "opus-m.json").read_bytes())
+    matched_rows()  # Validates Opus metadata, unique worlds and binary deliveries.
+    counts = {"Astra 6.0 Max": (astra["successes"], astra["sessions"]),
+              "Claude Opus 5.5 Max": (sum(r["delivered"] for r in opus["sessions"]), len(opus["sessions"]))}
+    return {name: {"successes": wins, "scored": n, "percent": 100 * wins / n}
+            for name, (wins, n) in counts.items() if n}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Compare against the published scorecard.")
+    parser.add_argument("--check", action="store_true", help="Check the public tables and cohort scorecard.")
+    parser.add_argument("--headline", action="store_true", help="Print one M score per model.")
     args = parser.parse_args()
-    result = scorecard()
-    if args.check and result != json.loads((HERE / "scorecard.json").read_bytes()):
-        raise SystemExit("Recalculated results differ from the published scorecard.")
+    historical = scorecard()
+    pooled = publication_scores(historical)
     if args.check:
-        cells = []
-        for arm in ("M", "N0", "F"):
-            cell = result["conditions"][arm]
-            label = f'{cell["percent"]:g}% ({cell["successes"]}/{cell["sessions"]})'
-            cells.append(f"**{label}**" if arm == "M" else label)
-        row = "| Astra 6.0 Max · 10–12 active hours | " + " | ".join(cells) + " |"
-        readme = (HERE.parent / "README.md").read_text().splitlines()
-        if row not in readme:
-            raise SystemExit("README table differs from the session records.")
-        for line in matched_rows():
-            if line not in readme:
-                raise SystemExit("README matched panel differs from the session records.")
-            print(line, file=sys.stderr)
-    print(json.dumps(result, indent=2))
+        if historical != json.loads((HERE / "scorecard.json").read_bytes()):
+            raise SystemExit("Historical scorecard differs from the ledger.")
+        readme = (HERE.parent / "README.md").read_text()
+        section = readme.split("## M benchmark scores", 1)[1].split("\n## ", 1)[0]
+        table = [line for line in section.splitlines() if line.startswith("| ")][1:]
+        expected = [f"| {model} | **{row['percent']:g}%** | {row['successes']}/{row['scored']} |"
+                    for model, row in pooled.items()]
+        if table != expected:
+            raise SystemExit("Headline scores differ from the session ledgers.")
+        method = (HERE.parent / "docs/method.md").read_text().splitlines()
+        if any(row not in method for row in matched_rows()):
+            raise SystemExit("Matched comparison differs from the session ledgers.")
+    print(json.dumps(pooled if args.headline else historical, indent=2))

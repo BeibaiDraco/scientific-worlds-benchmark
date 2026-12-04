@@ -8,24 +8,16 @@ Finding a law between known variables is one scientific problem. Deciding which 
 
 ![A 32-neuron module. Six connections make two neurons share a state and two put partners in opposite states.](evidence/component.svg)
 
-## Matched M results
+## M benchmark scores
 
-Each model received one session on each of the same 15 worlds, five per family. M supplies the microscopic response law. The agent still has to decide what to measure and turn its findings into eight working controllers.
+A model succeeds when it builds all eight working controllers within the session budget. Its M score is the percentage of its audited, scored M sessions that succeeded. Count each fresh session once, including independent repeats on the same world. A resumed session keeps its original identity.
 
-| Model | S | B | C | All M worlds |
-|---|---:|---:|---:|---:|
-| Astra 6.0 Max | 0/5 | 0/5 | 0/5 | **0/15 (0%)** |
-| Claude Opus 5.5 Max | 0/5 | 0/5 | 0/5 | **0/15 (0%)** |
+| Model | M score | Successful / scored sessions |
+|---|---:|---:|
+| Astra 6.0 Max | **8%** | 2/25 |
+| Claude Opus 5.5 Max | **0%** | 0/15 |
 
-All 30 outcomes were scored. Each session had up to 12 active hours. The Opus comparison used the existing bank after Astra's results and the first Opus result were known. [Per-world Opus scores](evidence/opus-m.json) · [Method and accounting](docs/method.md#matched-m-comparison)
-
-## Historical Astra results
-
-| Model and session budget | **M · microscopic law** | N0 · operating rules | F · structural family |
-|---|---:|---:|---:|
-| Astra 6.0 Max · 10–12 active hours | **8% (2/25)** | 0% (0/11) | 100% (11/11) |
-
-The unit is a scored session. The row pools development, registered evaluation and same-world replication. Both M successes occurred on the same physical world. The original material session succeeded. Six fresh repeats on that world delivered 0/3 with material wording and 1/3 with neural wording. Opus has no scored session on this historical world. Three early M and three early N0 sessions had a code-extraction defect. [Full counts and historical protocol](docs/method.md) · [47 session records](evidence/sessions.json) · [Scorecard JSON](evidence/scorecard.json).
+Results through December 4, 2026. The models have different task mixes. Both Astra successes occurred on the same world, long0. Its first success motivated the six later repeats. The Opus total currently covers the 15-world panel. Seven additional Opus sessions and ten Gemini 4 Neon xhigh sessions are planned or in progress. Pending sessions and unresolved technical outcomes enter the table only if they receive a valid scientific score. [Session ledgers and method](docs/method.md#publication-score) · [Matched 15-world results](docs/method.md#matched-m-comparison)
 
 ## Start here
 
@@ -34,13 +26,12 @@ Python 3.11+ and its standard library are sufficient for these free checks.
 ```sh
 git clone https://github.com/BeibaiDraco/scientific-worlds-benchmark.git
 cd scientific-worlds-benchmark
-git checkout v1.0.1
 python3 benchmark/runner/cli.py self-test
-python3 evidence/report.py --check
+python3 evidence/report.py --check --headline
 python3 evidence/replay.py
 ```
 
-The first Python command checks the frozen engine, all nine prompt templates and the reference devices on three public worlds. The second verifies both the historical row and the matched panel against the session records. The third replays the historical winning design on a relabelled teaching specimen with new public deployment streams. Expected result: eight working devices, eight verified wiring relations per device, two capital remaining at startup. All three use zero model calls.
+The first Python command checks the frozen engine, all nine prompt templates and the reference devices on three public worlds. The second recomputes the headline scores and checks the underlying cohort records. The third replays the historical winning design on a relabelled teaching specimen with new public deployment streams. Expected result: eight working devices, eight verified wiring relations per device, two capital remaining at startup. All three use zero model calls.
 
 ## Run an independent evaluation
 

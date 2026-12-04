@@ -2,7 +2,18 @@
 
 A session earns one point when all eight devices meet their targets on all 100,000 deployment frames per device and have positive startup capital. The simulator sets the result. Alternative representations and direct search earn the same credit. M gives the sparse fourth-order form of the microscopic response, leaving its coefficients and organization unknown. N0 gives the operating rules. F adds knowledge of the structural family and the existence of affordable controllers. It still leaves the sampled wiring unknown.
 
+## Publication score
+
+The headline gives one M delivery percentage per model. Divide its successful M sessions by all of its audited, scored M sessions. A valid zero counts. Each fresh repeat on the same world counts once. A continuation with its original budget also counts once across the interruption. An unresolved outcome is listed separately and contributes to neither count. A model with no scored sessions has no percentage.
+
+Astra's 25 sessions comprise one historical development run, three pilot sessions, the 15-world panel and six long0 repeats. The published Opus pool currently contains its 15 panel sessions. Both Astra successes occurred on the deliberately selected long0 world. These descriptive percentages give each session equal weight. The matched panel below addresses comparison on identical physical worlds. [Astra session ledger](../evidence/sessions.json) · [Opus session ledger](../evidence/opus-m.json) · [Recompute the score](../evidence/report.py)
+
 ## Matched M comparison
+
+| Model | S | B | C | All M worlds |
+|---|---:|---:|---:|---:|
+| Astra 6.0 Max | 0/5 | 0/5 | 0/5 | **0/15 (0%)** |
+| Claude Opus 5.5 Max | 0/5 | 0/5 | 0/5 | **0/15 (0%)** |
 
 Astra 6.0 Max and Claude Opus 5.5 Max each received the same 15 neural-worded M worlds, five each of S, B and C. The score is 100 times successful deliveries divided by 15. Both models scored 0/15, with all 15 outcomes resolved for each model. Opus was evaluated only under M. These results describe this particular bank. The follow-up plan was written after the Astra outcomes and the first Opus session were known.
 

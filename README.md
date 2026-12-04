@@ -25,7 +25,7 @@ All 30 outcomes were scored. Each session had up to 12 active hours. The Opus co
 |---|---:|---:|---:|
 | Astra 6.0 Max · 10–12 active hours | **8% (2/25)** | 0% (0/11) | 100% (11/11) |
 
-The unit is a scored session. The row pools development, registered evaluation and same-world replication. Both M successes occurred on the same physical world. One used material wording and the other neural wording. Three early M and three early N0 sessions had a code-extraction defect. [Full counts and historical protocol](docs/method.md) · [47 session records](evidence/sessions.json) · [Scorecard JSON](evidence/scorecard.json).
+The unit is a scored session. The row pools development, registered evaluation and same-world replication. Both M successes occurred on the same physical world. The original material session succeeded. Six fresh repeats on that world delivered 0/3 with material wording and 1/3 with neural wording. Opus has no scored session on this historical world. Three early M and three early N0 sessions had a code-extraction defect. [Full counts and historical protocol](docs/method.md) · [47 session records](evidence/sessions.json) · [Scorecard JSON](evidence/scorecard.json).
 
 ## Start here
 

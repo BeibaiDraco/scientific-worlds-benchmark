@@ -22,7 +22,7 @@ The offline score check pairs the registered Astra M rows with the Opus terminal
 
 Each cell gives successful sessions over scored sessions. The development and replication budgets were 10 active hours and one million generated tokens. The pilot and registered sessions had 12 active hours and 1.2 million tokens. The model identifier was `gpt-6-astra`, effort `max`. The service identifier does not pin historical weights. The two-hour runs belong to a different budget and are excluded.
 
-Both M deliveries occurred on long0. The historical material success motivated selection of that world for six new attempts, three under each wording. One of the three neural repeats succeeded. Every new start counts once in this descriptive score. It does not estimate the chance of delivery on a new independently drawn world.
+Both M deliveries occurred on long0. The historical material success motivated selection of that world for six new attempts, three under each wording. The fresh repeats delivered 0/3 with material wording and 1/3 with neural wording. Opus has no scored session on long0 under either wording. Every new start counts once in this descriptive score. It does not estimate the chance of delivery on a new independently drawn world.
 
 The registered panel covered five tasks in each of three families. All 15 M attempts concluded. The N0 and F controls were scored on the same seven worlds; eight slots in each arm were deferred. N0 was the primary endpoint in the original registered design. The launch article highlights M because that condition supplies the microscopic law while leaving the agent to choose its working objects. F bundles several structural facts.
 

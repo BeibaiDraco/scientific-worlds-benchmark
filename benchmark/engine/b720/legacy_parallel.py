@@ -1,7 +1,6 @@
-"""Exact, dynamically sized bit-sliced integer physics.
+"""Evaluate many simulation frames together using exact integer arithmetic.
 
-The ripple arithmetic follows frozen FM1, but no counter or field width is
-fixed. Python integers hold independent frame planes, not floating values.
+Each bit represents a different frame. Counter widths grow with the inputs.
 """
 
 

@@ -1,8 +1,4 @@
-"""Versioned S/B/C physics and unchanged paid action ledger.
-
-Engineering packets use named streams; these seeds are not legacy seed aliases.
-Native participant evaluation is held separately pending Voltron qualification.
-"""
+"""Generate the three world families and track observation and construction costs."""
 from copy import deepcopy
 import ctypes
 import errno

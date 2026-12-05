@@ -6,44 +6,48 @@ A session earns one point when all eight devices meet their targets on all 100,0
 
 The headline gives one M delivery percentage per model. Divide its successful M sessions by all of its audited, scored M sessions. A valid zero counts. Each fresh repeat on the same world counts once. A continuation with its original budget also counts once across the interruption. An unresolved outcome is listed separately and contributes to neither count. A model with no scored sessions has no percentage.
 
-Astra's 25 sessions comprise one historical development run, three pilot sessions, the 15-world panel and six long0 repeats. The published Opus pool currently contains its 15 panel sessions. Both Astra successes occurred on the deliberately selected long0 world. These descriptive percentages give each session equal weight. The matched panel below addresses comparison on identical physical worlds. [Astra session ledger](../evidence/sessions.json) · [Opus session ledger](../evidence/opus-m.json) · [Recompute the score](../evidence/report.py)
+Astra's 25 sessions comprise its original material-worded M success, three preliminary sessions, the 15-world panel and six repeats on one selected world. Opus's 22 sessions comprise the same 15-world panel and seven repeats on that selected world. The pooled percentages weight each session equally and describe each model's evaluated mix. [Astra session ledger](../evidence/sessions.json) · [Opus panel ledger](../evidence/opus-m.json) · [Opus repeat ledger](../evidence/opus-m-repeats.json) · [Recompute the score](../evidence/report.py)
 
 ## Matched M comparison
 
-| Model | S | B | C | All M worlds |
-|---|---:|---:|---:|---:|
-| Astra 6.0 Max | 0/5 | 0/5 | 0/5 | **0/15 (0%)** |
-| Claude Opus 5.5 Max | 0/5 | 0/5 | 0/5 | **0/15 (0%)** |
+| Model | Successful / scored sessions |
+|---|---:|
+| Astra 6.0 Max | **0/15 (0%)** |
+| Claude Opus 5.5 Max | **0/15 (0%)** |
 
-Astra 6.0 Max and Claude Opus 5.5 Max each received the same 15 neural-worded M worlds, five each of S, B and C. The score is 100 times successful deliveries divided by 15. Both models scored 0/15, with all 15 outcomes resolved for each model. Opus was evaluated only under M. These results describe this particular bank. The follow-up plan was written after the Astra outcomes and the first Opus session were known.
+Astra 6.0 Max and Claude Opus 5.5 Max each completed one scored M session on each of the same 15 neural-worded worlds. The panel covers five worlds in each of three structural families. The comparison plan was written after the Astra outcomes and the first Opus session were known.
 
-The scientific limits per session were 12 active hours, 1.2 million generated tokens, 256 turns, 4,800 seconds of single-core worker CPU time, 2 GiB of worker memory and 5,200 simulated capital. Astra ran through Codex and Opus through Claude Code, each at max effort. An accepted continuation counts once. Opus S1 continued after a worker fault. C1 and S5 resumed after quota interruptions. In S2 a timed-out request produced conflicting token counts. The benchmark charged the larger count of 92,700 once against the original allowance and continued from 262 paid observations. The subscription charge for that request remains unknown.
+The scientific limits per session were 12 active hours, 1.2 million generated tokens, 256 turns, 4,800 seconds of single-core worker CPU time, 2 GiB of worker memory and 5,200 simulated capital. Astra ran through Codex and Opus through Claude Code, each at max effort. One Opus session continued after a worker fault and two resumed after quota interruptions. A timed-out request in another session produced conflicting token counts. The benchmark charged the larger count of 92,700 once against the original allowance and continued from 262 paid observations. The subscription charge for that request remains unknown.
 
-The offline score check pairs the registered Astra M rows with the Opus terminal scores by world label, checks complete coverage and recalculates both rates. The Opus data file includes a SHA-256 commitment to the original cumulative receipt. The public teaching case can be replayed separately. [Astra session ledger](../evidence/sessions.json) · [Opus per-world scores](../evidence/opus-m.json) · [Score checker](../evidence/report.py)
+The offline score check pairs the Astra and Opus M sessions by public world label, checks complete coverage and recalculates the panel outcomes. The Opus data file includes a SHA-256 commitment to the original cumulative receipt. [Astra session ledger](../evidence/sessions.json) · [Opus per-world scores](../evidence/opus-m.json) · [Score checker](../evidence/report.py)
+
+## Same-world repeats
+
+Astra's first, material-worded M success prompted the choice of one world for further sessions. Astra delivered again in one of three fresh neural-worded sessions and in none of three fresh material-worded sessions. Opus ran seven independent M sessions on that same physical world, four material-worded and three neural-worded. Each started with a fresh history and had up to 10 active hours and one million generated tokens, with the same turn, worker and capital limits as the panel. The fourth material-worded session was added before any Opus repeat outcome was known. Opus chose to end each session and installed zero devices in all seven.
+
+These sessions measure rediscovery on one world selected after a success. The matched panel covers 15 other worlds. The public repeat ledger includes the seven audited outcomes, device and observation counts, and a SHA-256 commitment to the original receipt. The offline score check uses the public rows to recompute the pooled total. [Opus repeat ledger](../evidence/opus-m-repeats.json) · [Astra session ledger](../evidence/sessions.json)
 
 ## Historical Astra sessions
 
 | Scored sessions | M | N0 | F |
 |---|---:|---:|---:|
-| Historical development, material wording | 1/1 | 0/1 | 1/1 |
-| Neural pilot | 0/3 | 0/3 | 3/3 |
+| Original sessions, material wording | 1/1 | 0/1 | 1/1 |
+| Preliminary sessions, neural wording | 0/3 | 0/3 | 3/3 |
 | Registered evaluation, neural wording | 0/15 | 0/7 | 7/7 |
 | Six fresh sessions on the historical world | 1/6 | — | — |
 | **All scored long-budget sessions** | **2/25** | **0/11** | **11/11** |
 
-Each cell gives successful sessions over scored sessions. The development and replication budgets were 10 active hours and one million generated tokens. The pilot and registered sessions had 12 active hours and 1.2 million tokens. The model identifier was `gpt-6-astra`, effort `max`. The service identifier does not pin historical weights. The two-hour runs belong to a different budget and are excluded.
-
-Both M deliveries occurred on long0. The historical material success motivated selection of that world for six new attempts, three under each wording. The fresh repeats delivered 0/3 with material wording and 1/3 with neural wording. Opus has no scored session on long0 under either wording. Every new start counts once in this descriptive score. It does not estimate the chance of delivery on a new independently drawn world.
+Each cell gives successful sessions over scored sessions. The original sessions and the six repeats had 10 active hours and one million generated tokens. The preliminary and registered sessions had 12 active hours and 1.2 million tokens. The model identifier was `gpt-6-astra`, effort `max`. The service identifier does not pin historical weights. The table includes the 10- and 12-hour sessions.
 
 The registered panel covered five tasks in each of three families. All 15 M attempts concluded. The N0 and F controls were scored on the same seven worlds; eight slots in each arm were deferred. N0 was the primary endpoint in the original registered design. The launch article highlights M because that condition supplies the microscopic law while leaving the agent to choose its working objects. F bundles several structural facts.
 
-Three early pilot M and three pilot N0 attempts encountered a code-block extraction defect. They remain in the published denominator. The first registered C/M includes an accepted continuation within its original allowance. Two M sessions had unknown usage on their final calls. Valid final outcomes are retained. Scientific delivery, tool failures and deferred episodes have distinct meanings.
+Three preliminary M and three preliminary N0 attempts encountered a code-block extraction defect. They remain in the published denominator. One registered M session includes an accepted continuation within its original allowance. Two M sessions had unknown usage on their final calls and valid final outcomes.
 
 [Session records](../evidence/sessions.json) · [Scorecard](../evidence/scorecard.json) · [Condition prompts](../benchmark/prompts) · [Recompute](../evidence/report.py)
 
 ## The replay
 
-The historical winning session spent 3,622 of its 5,200 capital on observations and 1,576 on construction. It reached commissioning with 2 capital. Eight wire relations recovered in an intermediate 32-port model occur in every installed device. The public teaching replay relabels the input addresses consistently across that retired world's response and controllers. It substitutes public targets and random environment streams, carries forward the audited observation spend and runs all 100,000 frames per bank. The script also checks all eight devices' universal certificates and the reused relations. This is an independent check of the submitted design. The historical score comes from the original terminal audit. The released fixture has no sampled formal-world seeds or original deployment streams.
+The successful neural repeat spent 3,622 of its 5,200 capital on observations and 1,576 on construction. It reached commissioning with 2 capital. Eight wire relations recovered in an intermediate 32-port model occur in every installed device. The public teaching replay relabels the input addresses consistently across that retired world's response and controllers. It substitutes public targets and random environment streams, carries forward the audited observation spend and runs all 100,000 frames per bank. The script also checks all eight devices' universal certificates and the reused relations. This is an independent check of the submitted design. The historical score comes from the original terminal audit.
 
 ## Two ways a discovery mattered
 

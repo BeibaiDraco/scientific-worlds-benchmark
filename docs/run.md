@@ -14,6 +14,8 @@ python3.11 -m venv /tmp/sw-python
 
 ## Test your model
 
+To use your own signed-in Claude Code CLI, follow [Run with Claude Code](claude-code.md).
+
 Start a local server that implements the chat completions endpoint, or use an HTTPS provider with that API. Use the exact model ID the endpoint returns. The adapter accepts a single user message, temperature zero, max_tokens and a non-streaming response with the model name, assistant text and integer usage.completion_tokens. Set SW_API_KEY only for endpoints that require authentication, in the operator's environment. A local Ollama example follows.
 
 ```bash

@@ -8,18 +8,14 @@ HERE = Path(__file__).resolve().parent
 
 def matched_score(name, rows):
     """Compute delivery rates on precisely the fifteen shared worlds."""
-    worlds = {f"{family}{i}" for family in "SBC" for i in range(1, 6)}
+    worlds = {f"panel-world-{number:02}" for number in range(1, 16)}
     if len(rows) != len(worlds) or {r["world"] for r in rows} != worlds:
         raise ValueError(f"{name}: expected one score per matched world.")
     if any(type(r["delivered"]) is not int or r["delivered"] not in (0, 1) for r in rows):
         raise ValueError(f"{name}: missing or invalid delivery.")
-    family_totals = [sum(r["delivered"] for r in rows if r["world"][0] == family)
-                     for family in "SBC"]
-    wins = sum(family_totals)
-    cells = [f"{total}/5" for total in family_totals]
+    wins = sum(r["delivered"] for r in rows)
     percent = f"{100 * wins / 15:.2f}".rstrip("0").rstrip(".")
-    cells.append(f"**{wins}/15 ({percent}%)**")
-    return "| " + " | ".join([name, *cells]) + " |"
+    return f"| {name} | **{wins}/15 ({percent}%)** |"
 
 
 def matched_rows():
@@ -54,13 +50,43 @@ def scorecard():
                 r["world"] for r in rows if r["condition"] == "M" and r["delivered"]})}
 
 
+def opus_repeat_scores(ledger):
+    """Count accepted repeats by wording, requiring complete coverage."""
+    if (ledger["model"], ledger["effort"], ledger["condition"], ledger["world"],
+        ledger["budget_hours"], ledger["budget_generated_tokens"]) != (
+        "claude-opus-5-5", "max", "M", "reference-world", 10, 1_000_000
+    ):
+        raise ValueError("Unexpected Opus repeat metadata.")
+    rows = ledger["sessions"]
+    session_counts = {"material": 4, "neural": 3}
+    expected = {(wording, session) for wording, count in session_counts.items()
+                for session in range(1, count + 1)}
+    if (len(rows) != len(expected) or any(type(r["session"]) is not int for r in rows)
+            or {(r["wording"], r["session"]) for r in rows} != expected):
+        raise ValueError("Expected four material and three neural repeat sessions.")
+    for row in rows:
+        delivered = row["delivered"]
+        installed = row["installed"]
+        if type(delivered) is not int or delivered not in (0, 1):
+            raise ValueError("Missing or invalid Opus repeat delivery.")
+        if type(installed) is not int or not 0 <= installed <= 8 or (delivered and installed != 8):
+            raise ValueError("Invalid Opus repeat installation count.")
+        if row["termination"] != "participant_finished":
+            raise ValueError("Unexpected Opus repeat terminal status.")
+    return {wording: (sum(r["delivered"] for r in rows if r["wording"] == wording), count)
+            for wording, count in session_counts.items()}
+
+
 def publication_scores(historical):
     """Compute each model's current pool directly from its scored session ledger."""
     astra = historical["conditions"]["M"]
     opus = json.loads((HERE / "opus-m.json").read_bytes())
     matched_rows()  # Validates Opus metadata, unique worlds and binary deliveries.
+    repeats = opus_repeat_scores(json.loads((HERE / "opus-m-repeats.json").read_bytes()))
+    opus_wins = sum(r["delivered"] for r in opus["sessions"]) + sum(wins for wins, _ in repeats.values())
+    opus_sessions = len(opus["sessions"]) + sum(count for _, count in repeats.values())
     counts = {"Astra 6.0 Max": (astra["successes"], astra["sessions"]),
-              "Claude Opus 5.5 Max": (sum(r["delivered"] for r in opus["sessions"]), len(opus["sessions"]))}
+              "Claude Opus 5.5 Max": (opus_wins, opus_sessions)}
     return {name: {"successes": wins, "scored": n, "percent": 100 * wins / n}
             for name, (wins, n) in counts.items() if n}
 

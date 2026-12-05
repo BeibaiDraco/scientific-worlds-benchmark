@@ -35,6 +35,25 @@ jobs:
           python -m unittest discover -s tests -v
           /tmp/sw-python/bin/python host/run.py qualify runs/probe
           /tmp/sw-python/bin/python host/run.py replay runs/probe
+      - name: Check the Claude Code transport and worker without model calls
+        run: |
+          test -x tests/fixtures/claude
+          PATH="$PWD/tests/fixtures:$PATH" /tmp/sw-python/bin/python host/run.py run runs/claude-fixture \
+            --provider claude-code --model fixture-claude --family B --condition M --seed 101 \
+            --turns 2 --seconds 180 --reply-tokens 2048
+          /tmp/sw-python/bin/python host/run.py replay runs/claude-fixture
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          run = Path('runs/claude-fixture')
+          result = json.loads((run / 'result.json').read_text())
+          assert result['replay'] == {'replayed_actions': 3, 'phase': 'dead', 'delivery': 0}, result
+          assert result['physical_state']['shots'] == 1, result
+          assert result['model_turns'] == result['worker_blocks'] == 2, result
+          assert result['reported_generated_tokens'] == 26 and result['formal_score_eligible'] is False, result
+          history = json.loads((run / 'history/turn_000002.json').read_text())
+          assert 'PERSISTED_OBSERVATION=' in history['result']['stdout'], history
+          PY
       - name: Serve a local open-weight model
         if: github.event_name == 'workflow_dispatch' && inputs.live_model
         run: |
@@ -59,3 +78,4 @@ jobs:
             runs/*/result.json
             runs/*/records/linux_*/bootstrap.txt
             runs/*/records/linux_*/RESULT.json
+            runs/claude-fixture/records/claude_*/events.jsonl

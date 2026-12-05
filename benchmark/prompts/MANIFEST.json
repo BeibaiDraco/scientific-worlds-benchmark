@@ -1,6 +1,6 @@
 {
   "prompt_version": "synthetic-neural-v1",
-  "scope": "Exact prepared initial prompts; no sampled instance truth; new prompt version; model launch held",
+  "scope": "Checksums of the nine participant prompts.",
   "files": {
     "neural-S-N0.txt": {
       "sha256": "da70f076a9699d32b0f8c67cb7ed26aca15c22d4e5023943b947f766a28d7a75",

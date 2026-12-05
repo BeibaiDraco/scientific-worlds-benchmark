@@ -1,7 +1,6 @@
-"""Dimension-explicit FM1 Boolean circuits; no gate or driver count ceiling.
+"""Boolean circuits with explicit input and output dimensions.
 
-Adapted from frozen feedforward_manufacturing_2026-11-07/fm_circuits.py.
-All indices refer to original ambient/target inputs or preceding gates.
+Each connection refers to an original input or a preceding gate.
 """
 
 ARITY = {'const': 1, 'not': 1, 'and': 2, 'or': 2, 'xor': 2, 'mux': 3}

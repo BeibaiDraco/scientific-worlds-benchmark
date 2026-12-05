@@ -1,8 +1,4 @@
-"""Constructive upper bounds, not optimality claims or contestant requirements.
-
-Adapted from frozen FM1 reference.py; adaptive phase follows the prior symbolic
-certificate in fm1_scaling_review_2026-11-07/STATIC_SCALING.json.
-"""
+"""Build reference controllers and check the construction cost they achieve."""
 from copy import deepcopy
 
 from .circuits import evaluate, validate

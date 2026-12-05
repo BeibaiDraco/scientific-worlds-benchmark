@@ -11,6 +11,7 @@ import time
 from contextlib import contextmanager
 
 from binding import capture_runtime
+from claude_code import ClaudeCode, EFFORTS
 from console import Console
 from provider import completion, parse_reply
 
@@ -121,7 +122,7 @@ def guided_request(history):
                                                           "schema": schema}}, choices
 
 
-def evaluate(console, args, run):
+def evaluate(console, args, run, claude=None):
     history = []
     for turn in range(1, console.turn_limit + 1):
         remaining = console.budget()
@@ -140,14 +141,20 @@ def evaluate(console, args, run):
         if response_format is not None:
             request["response_format"] = response_format
         write(run / "records" / f"request_{turn:06}.json", request)
-        with time_left(seconds):
-            raw = completion(args.base_url, args.model, prompt, request["max_tokens"], seconds, response_format)
-        write(run / "records" / f"response_{turn:06}.json", raw)
-        message, used = parse_reply(raw, args.model)
+        if claude is None:
+            with time_left(seconds):
+                raw = completion(args.base_url, args.model, prompt, request["max_tokens"], seconds, response_format)
+            write(run / "records" / f"response_{turn:06}.json", raw)
+            message, used = parse_reply(raw, args.model)
+        else:
+            evidence = run / "records" / f"claude_{turn:06}"
+            message, used = claude.completion(prompt, request["max_tokens"], console.deadline, evidence)
         console.turn = turn
         console.tokens += used
         if console.tokens > resources.TOKEN_LIMIT or time.monotonic() >= console.deadline:
             return "budget-exhausted"
+        if claude is not None and used > request["max_tokens"]:
+            raise ValueError("Claude Code exceeded the requested reply-token limit.")
         if message.strip() == "FINISH":
             return "participant-finished"
         if args.command == "exercise":
@@ -170,6 +177,30 @@ def evaluate(console, args, run):
     return "turn-cap"
 
 
+def claude_probe(args, run):
+    expected = "SW_TRANSPORT_OK"
+    prompt = f"Return exactly {expected} and nothing else."
+    result = {"track": "provider-probe", "formal_score_eligible": False, "passed": False,
+              "generated_tokens": None}
+    try:
+        claude = ClaudeCode(args.model, args.effort)
+        result["claude_code_version"] = claude.check_login()
+        write(run / "request.json", {"model": args.model, "effort": args.effort, "prompt": prompt,
+                                     "max_tokens": args.reply_tokens, "seconds": args.seconds})
+        deadline = time.monotonic() + args.seconds
+        message, used = claude.completion(prompt, args.reply_tokens, deadline, run / "claude")
+        result.update(model=args.model, generated_tokens=used)
+        if message.strip() != expected or used > args.reply_tokens or time.monotonic() >= deadline:
+            raise ValueError("Claude Code probe did not return the expected text within the requested limits.")
+        result["passed"] = True
+    except BaseException as error:
+        result["error"] = f"{type(error).__name__}: {error}"
+        write(run / "result.json", result)
+        raise
+    write(run / "result.json", result)
+    print(json.dumps(result, indent=2))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -180,17 +211,33 @@ def main():
             cmd.add_argument("--condition", choices=["M", "N0", "F"], default="M")
             cmd.add_argument("--family", choices=["B", "S", "C"], default="B")
             cmd.add_argument("--seed", type=int, help="Operator-only seed. Generated if omitted.")
-            cmd.add_argument("--base-url", required=True)
+            cmd.add_argument("--base-url", help="Chat-completions API base URL")
             cmd.add_argument("--model", required=True, help="Exact response model identifier")
             cmd.add_argument("--turns", type=int, default=resources.TURNS)
             cmd.add_argument("--seconds", type=int, default=resources.WALL_SECONDS)
             cmd.add_argument("--reply-tokens", type=int, default=8192)
+            if name == "run":
+                cmd.add_argument("--provider", choices=["chat-completions", "claude-code"], default="chat-completions")
+                cmd.add_argument("--effort", choices=EFFORTS, help="Claude Code reasoning effort (default: max)")
+    probe = sub.add_parser("claude-probe", help="Make one bounded public Claude Code request")
+    probe.add_argument("directory", type=Path)
+    probe.add_argument("--model", required=True, help="Exact response model identifier")
+    probe.add_argument("--effort", choices=EFFORTS, default="low")
+    probe.add_argument("--seconds", type=int, default=60)
+    probe.add_argument("--reply-tokens", type=int, default=2048)
     args = parser.parse_args()
     run = args.directory.resolve()
     if args.command == "replay":
         print(json.dumps(replay(run), indent=2))
         return
+    if args.command == "claude-probe":
+        if not (0 < args.seconds <= 120 and 0 < args.reply_tokens <= 8192):
+            parser.error("The provider probe allows up to 120 seconds and 8192 reply tokens.")
+        run.mkdir(mode=0o700, parents=True, exist_ok=False)
+        claude_probe(args, run)
+        return
     testing = args.command == "qualify"
+    use_claude = getattr(args, "provider", None) == "claude-code"
     if testing:
         args.family, args.condition, args.seed, args.turns, args.seconds = "B", "M", 101, 1, 180
     elif not (0 < args.turns <= resources.TURNS and 0 < args.seconds <= resources.WALL_SECONDS
@@ -198,6 +245,12 @@ def main():
         parser.error("Development limits must be positive and within the release contract.")
     if args.command == "exercise":
         args.family, args.condition, args.seed = "B", "M", 101
+    if use_claude and args.base_url is not None:
+        parser.error("Claude Code connects through its native login. Omit --base-url.")
+    if not testing and not use_claude and not args.base_url:
+        parser.error("Supply --base-url for the chat-completions provider.")
+    if not use_claude and getattr(args, "effort", None) is not None:
+        parser.error("--effort applies to --provider claude-code.")
     run.mkdir(mode=0o700, parents=True, exist_ok=False)
     seed = args.seed if args.seed is not None else secrets.randbits(128)
     config = {"schema": 1, "track": {"qualify": "worker-check", "exercise": "guided-integration", "run": "self-reported"}[args.command],
@@ -205,11 +258,17 @@ def main():
               "model": getattr(args, "model", None), "temperature": 0 if not testing else None, "turn_budget": args.turns,
               "wall_budget_seconds": args.seconds, "reply_token_limit": getattr(args, "reply_tokens", None),
               "formal_score_eligible": False}
-    write(run / "config.json", config)
+    if use_claude:
+        config.update(provider="claude-code", effort=args.effort or "max", temperature=None)
+    claude = None
     console = None
     try:
+        if use_claude:
+            claude = ClaudeCode(args.model, config["effort"])
+            config["claude_code_version"] = claude.check_login()
+        write(run / "config.json", config)
         console = setup(run, args.family, args.condition, seed, args.seconds, args.turns)
-        status = qualify(console) if testing else evaluate(console, args, run)
+        status = qualify(console) if testing else evaluate(console, args, run, claude)
         result = {"status": status, "delivery": None if testing else int(console.w.phase == "survived"),
                   "physical_state": console.w.state(), "worker_cpu_seconds": console.cpu,
                   "model_turns": console.turn if not testing else 0,
@@ -224,6 +283,8 @@ def main():
         ):
             raise RuntimeError("Guided integration did not complete observation, transfer and commissioning.")
     except BaseException as error:
+        if not (run / "config.json").exists():
+            write(run / "config.json", config)
         result = {"status": "unresolved", "delivery": None, "error": f"{type(error).__name__}: {error}",
                   "physical_state": console.w.state() if console else None,
                   "known_generated_tokens": console.tokens if console else None,

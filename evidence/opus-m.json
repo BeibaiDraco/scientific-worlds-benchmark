@@ -7,63 +7,63 @@
   "source_receipt_sha256": "6824194b9182d44820a31d6d3b18fd8ba1fb044f1de5f8f08c8beb72fd3c24b5",
   "sessions": [
     {
-      "world": "B1",
+      "world": "panel-world-01",
       "delivered": 0
     },
     {
-      "world": "B2",
+      "world": "panel-world-02",
       "delivered": 0
     },
     {
-      "world": "B3",
+      "world": "panel-world-03",
       "delivered": 0
     },
     {
-      "world": "B4",
+      "world": "panel-world-04",
       "delivered": 0
     },
     {
-      "world": "B5",
+      "world": "panel-world-05",
       "delivered": 0
     },
     {
-      "world": "C1",
+      "world": "panel-world-06",
       "delivered": 0
     },
     {
-      "world": "C2",
+      "world": "panel-world-07",
       "delivered": 0
     },
     {
-      "world": "C3",
+      "world": "panel-world-08",
       "delivered": 0
     },
     {
-      "world": "C4",
+      "world": "panel-world-09",
       "delivered": 0
     },
     {
-      "world": "C5",
+      "world": "panel-world-10",
       "delivered": 0
     },
     {
-      "world": "S1",
+      "world": "panel-world-11",
       "delivered": 0
     },
     {
-      "world": "S2",
+      "world": "panel-world-12",
       "delivered": 0
     },
     {
-      "world": "S3",
+      "world": "panel-world-13",
       "delivered": 0
     },
     {
-      "world": "S4",
+      "world": "panel-world-14",
       "delivered": 0
     },
     {
-      "world": "S5",
+      "world": "panel-world-15",
       "delivered": 0
     }
   ]

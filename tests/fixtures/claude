@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Emit test-only Claude Code events without any network or model access."""
+
+import json
+import os
+import sys
+import time
+import uuid
+
+
+MODEL = "fixture-claude"
+VERSION = "0.0.0 (Scientific Worlds fixture, zero model calls)"
+
+
+def emit(event):
+    print(json.dumps(event), flush=True)
+
+
+args = sys.argv[1:]
+assert not os.listdir(), "Claude Code fixture must run in an empty directory"
+assert not ({"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "SW_API_KEY"}
+            & os.environ.keys()), "Claude Code inherited operator secrets"
+if args == ["auth", "status", "--json"]:
+    emit({"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty", "apiKeySource": None,
+          "email": "fixture-account-details-must-not-be-saved"})
+    sys.exit()
+if args == ["--version"]:
+    print(VERSION)
+    sys.exit()
+
+assert {"-p", "--safe-mode", "--restricted", "--strict-mcp-config", "--disable-slash-commands",
+        "--no-session-persistence", "--no-chrome"} <= set(args)
+assert args[args.index("--tools") + 1] == ""
+assert args[args.index("--disallowed-tools") + 1] == "mcp__*"
+assert args[args.index("--max-turns") + 1] == "1"
+assert args[args.index("--model") + 1] == MODEL
+assert os.environ["CLAUDE_CODE_MAX_RETRIES"] == "0"
+assert int(os.environ["CLAUDE_CODE_MAX_OUTPUT_TOKENS"]) > 0
+assert int(os.environ["API_TIMEOUT_MS"]) > 0
+
+session = str(uuid.uuid4())
+emit({"type": "system", "subtype": "init", "session_id": session,
+      "model": MODEL, "tools": [], "mcp_servers": [], "apiKeySource": "none"})
+prompt = sys.stdin.read()
+if prompt == "FIXTURE_TIMEOUT":
+    print("Fixture paused after startup.", file=sys.stderr, flush=True)
+    time.sleep(60)
+if "SW_TRANSPORT_OK" in prompt:
+    message = "SW_TRANSPORT_OK"
+elif "FIRST_OBSERVATION=" in prompt:
+    message = """```python
+from pathlib import Path
+print('PERSISTED_OBSERVATION=' + Path('paid_reading.txt').read_text())
+print(act('transfer')['phase'])
+print(act('commission')['phase'])
+```"""
+else:
+    message = """```python
+from pathlib import Path
+reading = act('observe', x=[0] * 740)['reading']
+Path('paid_reading.txt').write_text(str(reading))
+print(f'FIRST_OBSERVATION={reading}')
+```"""
+emit({"type": "assistant", "session_id": session, "message": {
+    "model": MODEL, "content": [{"type": "text", "text": message}]}})
+emit({"type": "result", "subtype": "success", "is_error": False, "session_id": session,
+      "result": message, "usage": {"output_tokens": 13}, "modelUsage": {MODEL: {"outputTokens": 13}}})

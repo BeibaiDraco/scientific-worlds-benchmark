@@ -5,8 +5,10 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shutil
 import signal
 import sys
+import tempfile
 import time
 from contextlib import contextmanager
 
@@ -48,6 +50,21 @@ def time_left(seconds):
         signal.signal(signal.SIGALRM, previous)
 
 
+def prepare_packet(run, family, seed):
+    packet = run / "instance"
+    # Generation requires an exclusive directory rename on its own filesystem.
+    # The run can live on shared storage that does not support that operation.
+    with tempfile.TemporaryDirectory(prefix="sw-instance-") as temporary:
+        staged = Path(temporary) / "instance"
+        world.generate(staged, family, {"master": seed, "purpose": "engineering"})
+        hashes = integrity.hashes(staged)
+        shutil.copytree(staged, packet)
+        if integrity.hashes(packet) != hashes:
+            raise ValueError("Copied instance differs from its staged packet.")
+    write(run / "commitment.json", {"packets": {"instance": {"grade": family, "hashes": hashes}}})
+    return packet
+
+
 def setup(run, family, arm, seed, seconds, turns):
     if sys.platform != "linux" or os.geteuid() == 0:
         raise RuntimeError("Use an unprivileged account on an x86-64 Linux host.")
@@ -57,9 +74,7 @@ def setup(run, family, arm, seed, seconds, turns):
     mounts = [Path("/usr"), Path(runtime["base_prefix"]), Path(runtime["scientific_path"])]
     if any(path.is_relative_to(m) for path in (ROOT, run) for m in mounts):
         raise ValueError("Keep the checkout and run outside the worker's read-only runtime mounts.")
-    packet = run / "instance"
-    world.generate(packet, family, {"master": seed, "purpose": "engineering"})
-    write(run / "commitment.json", {"packets": {"instance": {"grade": family, "hashes": integrity.hashes(packet)}}})
+    packet = prepare_packet(run, family, seed)
     console = Console(packet, run / "records", run / "work", arm, time.monotonic() + seconds,
                       run / "history", release=ENGINE, commitment=run / "commitment.json",
                       runtime=run / "runtime.json", core=min(os.sched_getaffinity(0)))

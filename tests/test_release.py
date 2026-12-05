@@ -1,10 +1,14 @@
+import errno
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 from provider import parse_reply
+from run import integrity, prepare_packet, replay, world
 
 
 class ProviderContract(unittest.TestCase):
@@ -17,3 +21,41 @@ class ProviderContract(unittest.TestCase):
         del payload["usage"]
         with self.assertRaises(ValueError):
             parse_reply(payload, "m")
+
+
+class PacketStorage(unittest.TestCase):
+    def test_generation_requires_exclusive_rename_only_on_local_scratch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            scratch = Path(temporary) / "local"
+            run = Path(temporary) / "shared"
+            scratch.mkdir()
+            run.mkdir()
+            publish = world._publish_directory
+
+            def local_only(stage, destination):
+                if not destination.is_relative_to(scratch):
+                    raise OSError(errno.EINVAL, "Exclusive rename unavailable on the run filesystem")
+                publish(stage, destination)
+
+            with (mock.patch.object(tempfile, "tempdir", str(scratch)),
+                  mock.patch.object(world, "_publish_directory", side_effect=local_only)):
+                packet = prepare_packet(run, "B", 101)
+                state = world.World(packet).state()
+                outcome = replay(run, {"physical_state": state, "delivery": 0})
+                self.assertEqual(outcome["replayed_actions"], 0)
+                self.assertEqual(integrity.verify_packet(packet, run / "commitment.json"), "instance")
+                before = integrity.hashes(packet)
+                with self.assertRaises(FileExistsError):
+                    prepare_packet(run, "B", 102)
+                self.assertEqual(integrity.hashes(packet), before)
+            self.assertEqual(list(scratch.iterdir()), [])
+
+    def test_changed_copy_creates_no_commitment(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            run = Path(temporary)
+            with mock.patch("run.integrity.hashes", side_effect=[{"data": "original"}, {"data": "changed"}]):
+                with self.assertRaisesRegex(ValueError, "differs from its staged packet"):
+                    prepare_packet(run, "B", 101)
+            self.assertFalse((run / "commitment.json").exists())
+            with self.assertRaises(FileNotFoundError):
+                replay(run)

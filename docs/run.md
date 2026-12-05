@@ -2,6 +2,8 @@
 
 Use an unprivileged account on a clean x86-64 Linux host with bubblewrap, libseccomp, unprivileged user namespaces, Python 3.11 and the scientific packages below. The reference CI uses Ubuntu 22.04. The host runs the judge and model provider. Each participant program runs as a single, restricted process, with its work directory and read-only prior history. Keep the benchmark, the run directory, private files and keys outside the Python installation and the worker's system-library mounts. Use a clean runtime.
 
+For runs saved to shared storage such as NFS, set `TMPDIR` to a writable host-local directory such as `/tmp` or a job's local scratch. The host generates the instance in local scratch, verifies the copy in the run directory and saves the commitment there for replay. The worker also uses local scratch for its control socket.
+
 The first three commands install dependencies. The final two run one free engineering interaction and physically replay it.
 
 ```bash

@@ -16,10 +16,10 @@ The runner uses the CLI's stored subscription login. The provider subprocess inh
 
 ## Make one public transport request
 
-Choose the exact returned model ID and set `model` below. The probe makes one real request using your subscription. Select a new run directory for each invocation. `--effort` defaults to `low` for the probe and to `max` for an episode. Use a level supported by the model and record your choice.
+Set `model` to the exact ID supplied by your subscription. The example uses the ID returned for Opus 5.5 during the release check. The probe makes one real request using your subscription. Select a new run directory for each invocation. `--effort` defaults to `low` for the probe and to `max` for an episode. Use a level supported by the model and record your choice.
 
 ```bash
-model=EXACT_RETURNED_MODEL_ID
+model=claude-opus-5-5
 python3 host/run.py claude-probe runs/claude-probe --model "$model" --effort low
 ```
 
@@ -55,3 +55,8 @@ test -x tests/fixtures/claude && \
 ```
 
 The fixture confirms the integration on the selected worker host and supplies no evidence about the live provider or a model's scientific performance.
+
+
+## Live release check
+
+On December 5, 2026, Claude Code 2.1.328 returned `claude-opus-5-5` through a signed-in subscription on x86-64 Linux. The short transport probe used 15 reported output tokens. In a separate one-turn B/M practice episode at low effort, Claude returned a program that made 2,842 observations. The replay reproduced all 2,849 physical actions and the terminal state. The practice episode used 2,767 output tokens and is excluded from the published score. Your model can choose different actions on the same public seed.

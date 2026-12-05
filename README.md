@@ -21,7 +21,7 @@ Results through December 5, 2026. Both models scored 0/15 on the same panel. Bot
 
 ## Run with Claude Code
 
-After cloning this repository, paste this sentence into your coding agent:
+After cloning this repository, paste this sentence into your coding agent.
 
 > Follow `docs/claude-code.md` to verify this benchmark on my Linux host, ask me which Claude model and budget to use, then run the agreed M evaluation through my signed-in Claude Code account and save the score, usage and replay in a fresh run directory.
 

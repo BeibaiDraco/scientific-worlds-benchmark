@@ -12,12 +12,13 @@ title: "[Result] "
 | Model, returned model ID and provider | |
 | Harness, version or adapter revision, and model settings | |
 | Condition (M, N0 or F) and world families (S, B or C) | |
-| Sampling rule and pre-run commitments | |
+| Planned M sessions, distinct worlds and original reference repeats | |
+| Sampling rule, pre-run commitment and maximum concurrent sessions | |
 | Budgets per session (wall time, tokens, turns, worker CPU and capital) | |
 
 ### Outcomes
 
-Give successful deliveries and scored sessions as a fraction. State how many distinct physical worlds were tested, how many attempts were deferred or interrupted, and which sessions repeated a world. For a short development run, include its time and turn caps.
+Give one M percentage with its successful/scored fraction. List pending and technically unresolved sessions separately. Exclude provider probes and public practice. State how many distinct physical worlds were tested, how many attempts were deferred or interrupted, and which sessions repeated a world. For a short development run, include its time and turn caps.
 
 ### Replay
 

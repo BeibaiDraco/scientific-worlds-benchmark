@@ -2,13 +2,16 @@
 
 Use the [one-sentence setup prompt](../README.md#test-your-own-model) in a clone of this repository. The coding agent that reads the repository is the **operator**. It installs dependencies, chooses a connection and reports results. Start the evaluated **participant** in a separate session. The host sends it the original task prompt and its running console history. The participant returns one fenced Python program per turn, or `FINISH`. Only the metered Linux worker executes the program.
 
+## Agree on the run before spending quota
+
+Ask the operator which model and harness to use, where it will run, how many **complete M sessions** they want and how many may run at the same time. Offer 20 sessions per model with a concurrency limit of one. Confirm access to the original reference world, the per-session and total spending limits, and the local result directory. Present the proposed world mix and its maximum cost in generated tokens before the first live provider request. A local check or a saved plan uses no model calls. [Recommended 20-session plans and run sheet](evaluation-plan.md)
+
 ## Start on a public world
 
-1. Agree on the exact model ID, harness and version, evaluation host, world families, reasoning setting and spending limits. Sign in or set credentials on that host. Keep credentials out of chat and run reports.
-2. Follow the [Linux setup](run.md). Run `qualify` and `replay` in the worker environment. These are offline checks. A passing worker reports `worker-qualified` and replays its observation.
-3. Choose a connection below. The `probe` command asks the model for one fixed phrase and checks its reported identity and usage. A successful `result.json` has `"passed": true` and a token count. It uses one real model reply when connected to a real service.
-4. Use the same connection for a short M run on public seed 101. Inspect its worker receipts, terminal state and physical replay. A practice run can earn zero. If it ends before executing a program, the worker and provider checks still stand, but that run has not tested the complete model-to-worker path.
-5. For an evaluation, agree on the panel and budgets in advance, use a fresh directory per attempt, omit the public seed, and remove the practice turn and time caps. Record the actual model, harness version, effort and per-reply cap. The [reporting guide](method.md#comparing-a-new-model) explains how to report self-hosted runs.
+1. Follow the [Linux setup](run.md). Run `qualify` and `replay` in the worker environment. These offline checks should report `worker-qualified` and replay the observation.
+2. Select the connection below. The `probe` command makes one short request and verifies the model identity and token receipt. A passing `result.json` has `"passed": true`.
+3. Use the same connection for one short M session on the public practice version of Astra’s successful world. Inspect the worker receipts and replay. A zero is a valid practice outcome. If the model stops before executing a program, the end-to-end scientific path is still untested on that connection.
+4. Run the approved panel in fresh directories, respecting its concurrency limit. Use the predeclared seeds for fresh worlds. Each exact historical repeat needs the organizer’s original protocol. Keep probe and practice out of the headline. [Reporting guide](method.md#comparing-a-new-model)
 
 To exercise all five connections through the real Linux worker using only synthetic replies, run `python tests/worker_practice.py runs/offline-connections` in the qualified environment. Each connection must execute two programs and independently replay three actions. This check uses no model account.
 
@@ -86,18 +89,18 @@ The adapter is trusted operator code. It receives no seed, instance path or judg
 
 ## Probe, practice and replay
 
-After setting `connection` in the same Bash shell, use fresh output paths for the three commands below:
+After setting `connection` in the same Bash shell, choose fresh output paths for the probe and practice run. The final command replays the practice run.
 
 ```bash
 python host/run.py probe runs/my-probe "${connection[@]}" --seconds 120 --reply-tokens 8192
 python host/run.py run runs/my-practice "${connection[@]}" \
-  --family B --condition M --seed 101 --turns 2 --seconds 600 --reply-tokens 8192
+  --family B --condition M --public-example --turns 2 --seconds 600 --reply-tokens 8192
 python host/run.py replay runs/my-practice
 ```
 
 The first two commands create directories. The third reads the practice directory and prints the number of physical actions replayed. A normal `result.json` records delivery (0 or 1), model turns, worker blocks and token use. A technical interruption records a null delivery. The native clients differ in how they enforce output caps. The host checks reported usage before executing a reply. A service can bill an oversize or interrupted request.
 
-For agreed full-budget sessions, use `run` with the same connection, the selected family, condition M, and the declared per-reply cap. Omit `--seed`, `--turns` and `--seconds`. The default session envelope is 12 hours, 1.2 million generated tokens, 256 turns, 4,800 worker CPU seconds and 5,200 units of simulated capital. Replay each session. Return the successes and scored attempts, unresolved attempts, usage and paths to the result and replay. Keep blind-world packets, credentials and unredacted provider logs private. [Submit a result](https://github.com/BeibaiDraco/scientific-worlds-benchmark/issues/new?template=model-result.md)
+For agreed full-budget sessions, use `run` with the same connection, the selected family, condition M, and the declared per-reply cap. Use the seed from the private run sheet, or omit `--seed` for a newly sampled single session. Omit `--public-example`, `--turns` and `--seconds` for the standard full-budget evaluation. The default session envelope is 12 hours, 1.2 million generated tokens, 256 turns, 4,800 worker CPU seconds and 5,200 units of simulated capital. Replay each session. Return the successes and scored attempts, unresolved attempts, usage and paths to the result and replay. Keep blind-world packets, credentials and unredacted provider logs private. [Submit a result](https://github.com/BeibaiDraco/scientific-worlds-benchmark/issues/new?template=model-result.md)
 
 ## Client checks
 

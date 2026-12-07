@@ -43,23 +43,29 @@ def run_all(directory):
             env.pop("SW_API_KEY", None)
             routes = {"codex": [], "gemini": [], "claude-code": [], "chat-completions": ["--base-url", url],
                       "command": ["--adapter", str(ROOT / "examples/http_harness.py"), "--adapter-env", "MODEL_BASE_URL"]}
-            for name, flags in routes.items():
-                run = directory / name
+            # The last case exercises the public practice specimen with the same two worker programs.
+            cases = [(name, name) for name in routes] + [("public-reference-practice", "command")]
+            for label, name in cases:
+                run = directory / label
+                flags = routes[name]
+                source = ["--public-example"] if label == "public-reference-practice" else ["--seed", "101"]
                 model = "fixture-claude" if name == "claude-code" else "fixture-model"
                 cli = [sys.executable, str(ROOT / "host/run.py")]
                 subprocess.run([*cli, "run", str(run), "--provider", name, "--model", model, *flags,
-                                "--family", "B", "--condition", "M", "--seed", "101", "--turns", "2",
+                                "--family", "B", "--condition", "M", *source, "--turns", "2",
                                 "--seconds", "180", "--reply-tokens", "2048"], env=env, check=True,
                                stdout=subprocess.DEVNULL, timeout=210)
                 proc = subprocess.run([*cli, "replay", str(run)], check=True, capture_output=True, timeout=45)
                 expected = {"replayed_actions": 3, "phase": "dead", "delivery": 0}
                 result = json.loads((run / "result.json").read_bytes())
-                assert json.loads(proc.stdout) == result["replay"] == expected, (name, result)
+                assert json.loads(proc.stdout) == result["replay"] == expected, (label, result)
+                assert result["track"] == ("public-reference-practice" if label == "public-reference-practice"
+                                           else "self-reported")
                 assert result["physical_state"]["shots"] == 1 and result["worker_blocks"] == result["model_turns"] == 2
                 assert result["reported_generated_tokens"] == 26 and result["formal_score_eligible"] is False
                 turn = json.loads((run / "history/turn_000002.json").read_bytes())
                 assert "PERSISTED_OBSERVATION=" in turn["result"]["stdout"], name
-                print(f"{name}: two worker turns, one observation and three replayed actions", flush=True)
+                print(f"{label}: two worker turns, one observation and three replayed actions", flush=True)
         finally:
             server.shutdown()
             serving.join()

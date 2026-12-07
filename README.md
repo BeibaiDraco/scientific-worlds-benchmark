@@ -13,9 +13,13 @@ cd scientific-worlds-benchmark
 
 Open the clone in your coding agent and paste this prompt.
 
-> Use `docs/harnesses.md` to evaluate my model with my harness on Virtual Brain, ask me for the model, host and budget, use or write the adapter my setup needs, verify a public practice replay, then run the agreed M evaluation and return the score, usage and result paths.
+> Follow `docs/harnesses.md` to evaluate my model and harness on Virtual Brain, first confirm with me the model, host, number of M sessions, worlds to test first, maximum concurrent sessions and spending limit, then use or write the adapter, verify one practice replay, run the agreed sessions and return the score, usage and replay locations.
 
-Your coding agent sets up the experiment. The **participant** is the model and harness you choose to evaluate. If you already serve a chat-completions API, supply its URL and model ID. For another model or harness, your agent can write a small adapter that takes one prompt and returns the reply, model ID and output-token count. The repository handles the simulated world, the budget and the scoring.
+**How many runs?** For a first comparison we recommend **at least 20 planned, full-budget M sessions per model and harness**, plus one short practice run. Each session gives the model a fresh history and its own budget. Start with one at a time on a shared subscription, or choose a concurrency limit if your host and account can support it.
+
+Astra’s two successes came on **one physical world**. If you have the organizer’s original world and evaluation setup, start with five fresh attempts on it, then run 15 new worlds. With a public clone, try the relabelled practice version first, then run 20 new worlds. Your coding agent can prepare either run sheet before making a model call. [20-session plans, costs and parallel setup](docs/evaluation-plan.md)
+
+Your coding agent operates the benchmark. The participant uses your chosen model and harness in a separate session. You can connect a model server directly or supply a small adapter. The host handles simulation, budgets and scoring.
 
 <a id="run-with-claude-code"></a>
 
@@ -54,6 +58,6 @@ The first command checks the simulation, the nine participant prompts and the re
 
 ## Citation
 
-Xu, Y. (2026). *The Measure of Worlds: Virtual Brain* (Version 1.2.0) [Benchmark software]. [Versioned source](https://github.com/BeibaiDraco/scientific-worlds-benchmark/tree/v1.2.0).
+Xu, Y. (2026). *The Measure of Worlds: Virtual Brain* (Version 1.3.0) [Benchmark software]. [Versioned source](https://github.com/BeibaiDraco/scientific-worlds-benchmark/tree/v1.3.0).
 
 [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)

@@ -23,6 +23,8 @@ from provider import completion, parse_reply
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "benchmark/engine"
 sys.path.insert(0, str(ENGINE))
+sys.path.insert(0, str(ROOT / "evidence"))
+from specimen import prepare_teaching_packet
 from b720 import integrity, resources, world
 
 FENCE = re.compile(r"^[ \t]*`{3,}(?:python|py)?[ \t]*\r?\n(.*?)^[ \t]*`{3,}[ \t]*\r?$", re.M | re.S)
@@ -53,13 +55,18 @@ def time_left(seconds):
         signal.signal(signal.SIGALRM, previous)
 
 
-def prepare_packet(run, family, seed):
+def prepare_packet(run, family, seed, *, public_example=False):
     packet = run / "instance"
     # Generation requires an exclusive directory rename on its own filesystem.
     # The run can live on shared storage that does not support that operation.
     with tempfile.TemporaryDirectory(prefix="sw-instance-") as temporary:
         staged = Path(temporary) / "instance"
-        world.generate(staged, family, {"master": seed, "purpose": "engineering"})
+        if public_example:
+            if family != "B" or seed is not None:
+                raise ValueError("The retired public example has a fixed B world and fixed deployment streams.")
+            prepare_teaching_packet(staged)
+        else:
+            world.generate(staged, family, {"master": seed, "purpose": "engineering"})
         hashes = integrity.hashes(staged)
         shutil.copytree(staged, packet)
         if integrity.hashes(packet) != hashes:
@@ -68,7 +75,7 @@ def prepare_packet(run, family, seed):
     return packet
 
 
-def setup(run, family, arm, seed, seconds, turns):
+def setup(run, family, arm, seed, seconds, turns, *, public_example=False):
     if sys.platform != "linux" or os.geteuid() == 0:
         raise RuntimeError("Use an unprivileged account on an x86-64 Linux host.")
     for part in ("records", "work", "history"):
@@ -77,7 +84,7 @@ def setup(run, family, arm, seed, seconds, turns):
     mounts = [Path("/usr"), Path(runtime["base_prefix"]), Path(runtime["scientific_path"])]
     if any(path.is_relative_to(m) for path in (ROOT, run) for m in mounts):
         raise ValueError("Keep the checkout and run outside the worker's read-only runtime mounts.")
-    packet = prepare_packet(run, family, seed)
+    packet = prepare_packet(run, family, seed, public_example=public_example)
     console = Console(packet, run / "records", run / "work", arm, time.monotonic() + seconds,
                       run / "history", release=ENGINE, commitment=run / "commitment.json",
                       runtime=run / "runtime.json", core=min(os.sched_getaffinity(0)))
@@ -274,7 +281,11 @@ def main():
         if name in ("run", "exercise"):
             cmd.add_argument("--condition", choices=["M", "N0", "F"], default="M")
             cmd.add_argument("--family", choices=["B", "S", "C"], default="B")
-            cmd.add_argument("--seed", type=int, help="Operator-only seed. Generated if omitted.")
+            source = cmd.add_mutually_exclusive_group()
+            source.add_argument("--seed", type=int, help="Operator-only seed. Generated if omitted.")
+            if name == "run":
+                source.add_argument("--public-example", action="store_true",
+                                    help="Start the retired, relabelled B practice world with an empty history.")
             cmd.add_argument("--base-url", help="Chat-completions API base URL")
             cmd.add_argument("--model", required=True, help="Exact response model identifier")
             cmd.add_argument("--turns", type=int, default=resources.TURNS)
@@ -320,13 +331,20 @@ def main():
         args.family, args.condition, args.seed = "B", "M", 101
     if not testing:
         validate_provider(parser, args)
+    public_example = getattr(args, "public_example", False)
+    if public_example and args.family != "B":
+        parser.error("--public-example requires family B.")
     run.mkdir(mode=0o700, parents=True, exist_ok=False)
-    seed = args.seed if args.seed is not None else secrets.randbits(128)
+    seed = args.seed
+    if seed is None and not public_example:
+        seed = secrets.randbits(128)
     config = {"schema": 1, "track": {"qualify": "worker-check", "exercise": "guided-integration", "run": "self-reported"}[args.command],
               "family": args.family, "condition": args.condition, "seed": seed,
               "model": getattr(args, "model", None), "temperature": 0 if not testing else None, "turn_budget": args.turns,
               "wall_budget_seconds": args.seconds, "reply_token_limit": getattr(args, "reply_tokens", None),
               "formal_score_eligible": False}
+    if public_example:
+        config["track"] = "public-reference-practice"
     client = None
     console = None
     if not testing:
@@ -340,7 +358,7 @@ def main():
             if args.provider == "claude-code":
                 config["claude_code_version"] = config["client_version"]
         write(run / "config.json", config)
-        console = setup(run, args.family, args.condition, seed, args.seconds, args.turns)
+        console = setup(run, args.family, args.condition, seed, args.seconds, args.turns, public_example=public_example)
         status = qualify(console) if testing else evaluate(console, args, run, client)
         result = {"status": status, "delivery": None if testing else int(console.w.phase == "survived"),
                   "physical_state": console.w.state(), "worker_cpu_seconds": console.cpu,
@@ -358,7 +376,7 @@ def main():
     except BaseException as error:
         if not (run / "config.json").exists():
             write(run / "config.json", config)
-        result = {"status": "unresolved", "delivery": None, "error": f"{type(error).__name__}: {error}",
+        result = {"status": "unresolved", "delivery": None, "track": config["track"], "error": f"{type(error).__name__}: {error}",
                   "physical_state": console.w.state() if console else None,
                   "known_generated_tokens": console.tokens if console else None,
                   "usage_complete": False, "formal_score_eligible": False}

@@ -1,4 +1,5 @@
 import errno
+import json
 import sys
 import tempfile
 import unittest
@@ -49,6 +50,23 @@ class PacketStorage(unittest.TestCase):
                     prepare_packet(run, "B", 102)
                 self.assertEqual(integrity.hashes(packet), before)
             self.assertEqual(list(scratch.iterdir()), [])
+
+    def test_public_example_starts_cold_on_the_relabelled_winning_structure(self):
+        example = json.loads((ROOT / "evidence/teaching-replay.json").read_bytes())
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            practice, generated = root / "practice", root / "generated"
+            practice.mkdir()
+            generated.mkdir()
+            sample = world.World(prepare_packet(practice, "B", None, public_example=True))
+            baseline = world.World(prepare_packet(generated, "B", example["public_stream_seed"]))
+            self.assertEqual(sample.material, example["material"])
+            self.assertNotEqual(sample.material, baseline.material)
+            self.assertEqual((sample.targets, sample.environments), (baseline.targets, baseline.environments))
+            initial = sample.state()
+            self.assertEqual((initial["phase"], initial["capital"], initial["shots"], initial["installed"]),
+                             ("A", 5200, 0, 0))
+            self.assertEqual(integrity.verify_packet(practice / "instance", practice / "commitment.json"), "instance")
 
     def test_changed_copy_creates_no_commitment(self):
         with tempfile.TemporaryDirectory() as temporary:

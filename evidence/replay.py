@@ -6,16 +6,16 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "benchmark/engine"))
+sys.path.insert(0, str(ROOT / "evidence"))
 from b720.certificate import certify
-from b720.world import World, generate
+from b720.world import World
+from specimen import prepare_teaching_packet
 
 
 def replay():
-    case = json.loads((ROOT / "evidence/teaching-replay.json").read_bytes())
     with tempfile.TemporaryDirectory() as directory:
         packet = Path(directory) / "teaching"
-        generate(packet, "B", {"master": case["public_stream_seed"], "purpose": "engineering"})
-        (packet / "judge/material.json").write_text(json.dumps(case["material"]))
+        case = prepare_teaching_packet(packet)
         specimen = World(packet)
         # Carry forward the historical audited observation spend; the teaching
         # replay starts at manufacture and uses publicly generated targets/streams.

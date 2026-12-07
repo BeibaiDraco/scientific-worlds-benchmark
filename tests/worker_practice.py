@@ -1,0 +1,71 @@
+"""Run all public connections through the real Linux worker with synthetic model replies."""
+import argparse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import threading
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "tests/fixtures"
+sys.path.insert(0, str(FIXTURES))
+from answers import answer
+
+
+class ModelServer(BaseHTTPRequestHandler):
+    def do_POST(self):
+        assert self.path == "/v1/chat/completions"
+        req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        reply = {"model": req["model"], "usage": {"completion_tokens": 13},
+                 "choices": [{"message": {"content": answer(req["messages"][0]["content"])}}]}
+        body = json.dumps(reply).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format, *args):
+        pass
+
+
+def run_all(directory):
+    directory.mkdir(mode=0o700, parents=True, exist_ok=False)
+    with ThreadingHTTPServer(("127.0.0.1", 0), ModelServer) as server:
+        serving = threading.Thread(target=server.serve_forever, daemon=True)
+        serving.start()
+        try:
+            url = f"http://127.0.0.1:{server.server_port}/v1"
+            env = {**os.environ, "PATH": str(FIXTURES) + os.pathsep + os.environ["PATH"],
+                   "CODEX_HOME": str(directory / "fixture-profile"), "MODEL_BASE_URL": url}
+            env.pop("SW_API_KEY", None)
+            routes = {"codex": [], "gemini": [], "claude-code": [], "chat-completions": ["--base-url", url],
+                      "command": ["--adapter", str(ROOT / "examples/http_harness.py"), "--adapter-env", "MODEL_BASE_URL"]}
+            for name, flags in routes.items():
+                run = directory / name
+                model = "fixture-claude" if name == "claude-code" else "fixture-model"
+                cli = [sys.executable, str(ROOT / "host/run.py")]
+                subprocess.run([*cli, "run", str(run), "--provider", name, "--model", model, *flags,
+                                "--family", "B", "--condition", "M", "--seed", "101", "--turns", "2",
+                                "--seconds", "180", "--reply-tokens", "2048"], env=env, check=True,
+                               stdout=subprocess.DEVNULL, timeout=210)
+                proc = subprocess.run([*cli, "replay", str(run)], check=True, capture_output=True, timeout=45)
+                expected = {"replayed_actions": 3, "phase": "dead", "delivery": 0}
+                result = json.loads((run / "result.json").read_bytes())
+                assert json.loads(proc.stdout) == result["replay"] == expected, (name, result)
+                assert result["physical_state"]["shots"] == 1 and result["worker_blocks"] == result["model_turns"] == 2
+                assert result["reported_generated_tokens"] == 26 and result["formal_score_eligible"] is False
+                turn = json.loads((run / "history/turn_000002.json").read_bytes())
+                assert "PERSISTED_OBSERVATION=" in turn["result"]["stdout"], name
+                print(f"{name}: two worker turns, one observation and three replayed actions", flush=True)
+        finally:
+            server.shutdown()
+            serving.join()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path, help="Fresh output directory")
+    run_all(parser.parse_args().directory.resolve())

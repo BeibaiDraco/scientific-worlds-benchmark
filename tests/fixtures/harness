@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Protocol fixtures for the public model clients. No network or model."""
+import json
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import uuid
+
+from answers import answer
+
+label = Path(sys.argv[0]).name
+args = sys.argv[1:]
+session = uuid.uuid4().hex
+version = "1.0 (engineering fixture, zero model calls)"
+assert not {"SW_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY"} & os.environ.keys()
+
+
+def emit(obj):
+    print(json.dumps(obj), flush=True)
+
+
+def codex():
+    if args == ["login", "status"]:
+        print("Logged in using ChatGPT")
+        return
+    if args == ["--version"]:
+        print(version)
+        return
+    assert args[-1] == "app-server" and "shell_tool" in args and not os.listdir()
+    for line in sys.stdin:
+        row = json.loads(line)
+        method, params = row["method"], row["params"]
+        if method == "initialized":
+            continue
+        if method == "initialize":
+            value = {}
+        elif method == "account/read":
+            value = {"account": {"type": "chatgpt", "email": "private-fixture-account"}}
+        elif method == "mcpServerStatus/list":
+            value = {"data": []}
+        elif method == "thread/start":
+            assert params["ephemeral"] and params["approvalPolicy"] == "never" and params["sandbox"] == "read-only"
+            value = {"thread": {"id": session, "turns": [], "ephemeral": True}, "model": params["model"],
+                     "reasoningEffort": params["config"]["model_reasoning_effort"], "modelProvider": "openai",
+                     "instructionSources": []}
+        elif method == "turn/start":
+            assert params["threadId"] == session
+            emit({"id": row["id"], "result": {"turn": {"id": "turn"}}})
+            scope = {"threadId": session, "turnId": "turn"}
+            emit({"method": "turn/started", "params": {"threadId": session, "turn": {"id": "turn"}}})
+            item = {"id": "msg", "type": "agentMessage", "phase": "final_answer",
+                    "text": answer(params["input"][0]["text"])}
+            emit({"method": "item/completed", "params": dict(scope, item=item)})
+            usage = {"inputTokens": 2, "outputTokens": 13, "reasoningOutputTokens": 2, "totalTokens": 15}
+            emit({"method": "thread/tokenUsage/updated", "params": dict(scope, tokenUsage={"total": usage, "last": usage})})
+            emit({"method": "turn/completed", "params": {"threadId": session, "turn": {"id": "turn",
+                  "status": "completed", "items": [item]}}})
+            continue
+        else:
+            raise ValueError(method)
+        emit({"id": row["id"], "result": value})
+
+
+def agy():
+    if args == ["version"]:
+        print(version)
+        return
+    if args == ["usage", "--json"]:
+        emit({"status": "SUCCESS"})
+        return
+    assert "--sandbox" in args and args[args.index("--agent") + 1] == "scientific-console"
+    assert json.loads(Path("settings.json").read_text())["permissions"]["deny"]
+    config = json.loads(Path(".agents/hooks.json").read_text())["scientific-console"]
+    command = shlex.split(config["SessionStart"][0]["command"])
+    hook = {"hookEventName": "SessionStart", "conversationId": session}
+    subprocess.run(command, input=json.dumps(hook), text=True, check=True, capture_output=True)
+    assert config["PreToolUse"][0]["hooks"][0]["command"] == config["SessionStart"][0]["command"]
+    emit({"event": "init", "conversation_id": session, "init": {
+        "agent": "scientific-console", "model": args[args.index("--model") + 1]}})
+    usage = {"input_tokens": 2, "output_tokens": 13, "thinking_tokens": 2, "total_tokens": 15}
+    emit({"event": "step_update", "step_update": {"conversation_id": session, "step_type": "agent_response",
+                                                  "state": "DONE", "usage": usage}})
+    prompt = json.load(sys.stdin)["message"]["content"]
+    emit({"event": "result", "result": {"status": "SUCCESS", "conversation_id": session, "num_turns": 1,
+                                        "usage": usage, "response": answer(prompt)}})
+
+
+if label == "codex":
+    codex()
+elif label == "agy":
+    agy()
+else:
+    assert not os.listdir()
+    request = json.load(sys.stdin)
+    assert set(request) == {"model", "prompt", "max_output_tokens", "timeout_seconds"}
+    assert request["max_output_tokens"] > 0 and request["timeout_seconds"] > 0
+    emit({"model": request["model"], "text": answer(request["prompt"]), "output_tokens": 13})

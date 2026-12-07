@@ -1,12 +1,33 @@
 # The Measure of Worlds · Virtual Brain
 
-**Can an AI decide what is worth measuring?** Virtual Brain is the first world in a benchmark for that question. An agent can stimulate any of 720 binary input neurons, set 20 auxiliary controls and record the activity at 20 readouts. Its job is to build a control circuit for each of eight brains and hold its assigned activity pattern through 100,000 random inputs. Research and construction share a budget. The agent chooses which questions to spend it on. In one successful run, Astra found a module of 32 neurons whose combined effect it could cancel with eight connections.
+**Can an AI discover which variables give it control over a system?** An agent can stimulate 720 binary input neurons, set 20 controls and measure 20 outputs. It must build an interface for each of eight simulated brains so that every output holds its assigned value across 100,000 random inputs. Each measurement and each connection spends part of the same budget.
 
-[Explore the virtual lab](https://dracoxu.com/writing/scientific-worlds/) · [Run with Claude Code](docs/claude-code.md) · [Other model servers](docs/run.md) · [Scoring and evidence](docs/method.md) · [Cite this benchmark](#citation)
+[Open the interactive lab](https://dracoxu.com/virtual-brain/) · [Researcher’s guide](https://dracoxu.com/virtual-brain/for-researchers/) · [M scores](#m-benchmark-scores)
 
-Finding a law between known variables is one scientific problem. Deciding which quantities deserve to become variables in the first place is another. In the headline M condition the agent learns how four neurons can interact. It must choose which larger groups to study and can construct any quantity that helps it act. Our premise is that the ultimate test of an idea is what it lets us change. The simulator awards one point when all eight controllers work under budget. That outcome could also serve as a reward for training agents by reinforcement learning, including agents that find a solution the benchmark authors never anticipated.
+## Test your own model
 
-![A 32-neuron module. Six connections make two neurons share a state and two put partners in opposite states.](evidence/component.svg)
+```sh
+git clone https://github.com/BeibaiDraco/scientific-worlds-benchmark.git
+cd scientific-worlds-benchmark
+```
+
+Open the clone in your coding agent and paste this prompt.
+
+> Use `docs/harnesses.md` to evaluate my model with my harness on Virtual Brain, ask me for the model, host and budget, use or write the adapter my setup needs, verify a public practice replay, then run the agreed M evaluation and return the score, usage and result paths.
+
+Your coding agent sets up the experiment. The **participant** is the model and harness you choose to evaluate. If you already serve a chat-completions API, supply its URL and model ID. For another model or harness, your agent can write a small adapter that takes one prompt and returns the reply, model ID and output-token count. The repository handles the simulated world, the budget and the scoring.
+
+<a id="run-with-claude-code"></a>
+
+**Ready-made integrations** · [Codex](docs/harnesses.md#codex) · [Gemini via Google Antigravity](docs/harnesses.md#gemini) · [Claude Code](docs/claude-code.md) · [Compatible model servers](docs/run.md#test-your-model) · [Bring your own harness](docs/harnesses.md#custom-harness)
+
+## What the model is trying to change
+
+[![The same random input enters two copies of a brain. On the left, several outputs miss their targets. On the right, the interface built by the AI makes all 20 outputs match.](evidence/brain-interfaces.png)](https://dracoxu.com/virtual-brain/#engineered-title)
+
+Left and right receive the same input. Compare the output row with the target row underneath it. Crosses mark mismatches in the uncontrolled brain. The AI-built interface on the right holds the target pattern as the input changes. [Try another input in the live figure](https://dracoxu.com/virtual-brain/#engineered-title)
+
+In the main condition, **M**, the agent learns how four neurons can interact. It chooses which larger groups to investigate and what quantities to construct from its observations. Any legal design earns one point if all eight interfaces work within budget.
 
 ## M benchmark scores
 
@@ -19,30 +40,20 @@ A model succeeds when it builds all eight working controllers within the session
 
 Results through December 5, 2026. Both models scored 0/15 on the same panel. Both Astra successes came on one other world, first with material wording and later with neural wording. That first success prompted an explicit repeat test. On the same world, Opus scored 0/4 with material wording and 0/3 with neural wording. It ended all seven sessions with zero devices installed. The pooled scores above count each scored session once and reflect different task mixes. [How the scores are calculated](docs/method.md#publication-score) · [Matched panel](docs/method.md#matched-m-comparison) · [Same-world repeats](docs/method.md#same-world-repeats)
 
-## Run with Claude Code
-
-After cloning this repository, paste this sentence into your coding agent.
-
-> Follow `docs/claude-code.md` to verify this benchmark on my Linux host, ask me which Claude model and budget to use, then run the agreed M evaluation through my signed-in Claude Code account and save the score, usage and replay in a fresh run directory.
-
-Your coding agent sets up the host. The benchmark starts a separate Claude Code participant and sends it the task prompt and the observations it pays for. The setup guide walks through a free offline check, an account check and a short practice run. Use a fresh world and a predeclared budget for a blind evaluation. [Claude Code setup and expected outputs](docs/claude-code.md) · [Other model servers](docs/run.md) · [How to submit a result](docs/method.md#comparing-a-new-model)
-
 ## Verify the published results
 
 These checks use Python 3.11+ and its standard library. They make zero model calls.
 
 ```sh
-git clone https://github.com/BeibaiDraco/scientific-worlds-benchmark.git
-cd scientific-worlds-benchmark
 python3 benchmark/runner/cli.py self-test
 python3 evidence/report.py --check --headline
 python3 evidence/replay.py
 ```
 
-The first command after cloning and entering the directory checks the simulation, the nine participant prompts and the reference devices on three public worlds. The score command reads the session ledgers and reproduces the table above. The replay tests the historical winning design on a relabelled teaching specimen with fresh deployment inputs. It should report eight working devices and two units of capital remaining at startup. [Linux test workflow](.github/workflows/linux.yml) · [MIT license](LICENSE)
+The first command checks the simulation, the nine participant prompts and the reference devices on three public worlds. The score command reads the session ledgers and reproduces the table above. The replay tests the historical winning design on a relabelled teaching specimen with fresh deployment inputs. It should report eight working devices and two units of capital remaining at startup. [Linux test workflow](.github/workflows/linux.yml) · [MIT license](LICENSE)
 
 ## Citation
 
-Xu, Y. (2026). *The Measure of Worlds: Virtual Brain* (Version 1.1.0) [Benchmark software]. [Versioned source](https://github.com/BeibaiDraco/scientific-worlds-benchmark/tree/v1.1.0).
+Xu, Y. (2026). *The Measure of Worlds: Virtual Brain* (Version 1.2.0) [Benchmark software]. [Versioned source](https://github.com/BeibaiDraco/scientific-worlds-benchmark/tree/v1.2.0).
 
 [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)

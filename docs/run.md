@@ -16,7 +16,7 @@ python3.11 -m venv /tmp/sw-python
 
 ## Test your model
 
-To use your own signed-in Claude Code CLI, follow [Run with Claude Code](claude-code.md).
+Choose a [native client or custom harness](harnesses.md) if your model uses a CLI or SDK. The example below uses a compatible HTTP server.
 
 Start a local server that implements the chat completions endpoint, or use an HTTPS provider with that API. Use the exact model ID the endpoint returns. The adapter accepts a single user message, temperature zero, max_tokens and a non-streaming response with the model name, assistant text and integer usage.completion_tokens. Set SW_API_KEY only for endpoints that require authentication, in the operator's environment. A local Ollama example follows.
 
@@ -36,7 +36,7 @@ A full-budget run here is a self-hosted result. The November 2026 Astra series u
 
 ## Connecting a different provider
 
-[The adapter](../host/provider.py) makes one request per turn. Translate request and response fields there if your service uses a different schema. Retain returned identity, usage (including provider-counted reasoning tokens), timeout outcomes, and failure evidence. [Ollama API](https://docs.ollama.com/api/openai-compatibility)
+The built-in HTTP client sends one request per turn. An SDK or a harness with a different schema can use the [executable adapter contract](harnesses.md#custom-harness). It leaves the world, participant instructions and scoring in the benchmark host. [HTTP client source](../host/provider.py) · [Ollama API](https://docs.ollama.com/api/openai-compatibility)
 
 ## External acceptance
 

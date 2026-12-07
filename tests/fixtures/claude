@@ -7,6 +7,8 @@ import sys
 import time
 import uuid
 
+from answers import answer
+
 
 MODEL = "fixture-claude"
 VERSION = "0.0.0 (Scientific Worlds fixture, zero model calls)"
@@ -45,22 +47,7 @@ prompt = sys.stdin.read()
 if prompt == "FIXTURE_TIMEOUT":
     print("Fixture paused after startup.", file=sys.stderr, flush=True)
     time.sleep(60)
-if "SW_TRANSPORT_OK" in prompt:
-    message = "SW_TRANSPORT_OK"
-elif "FIRST_OBSERVATION=" in prompt:
-    message = """```python
-from pathlib import Path
-print('PERSISTED_OBSERVATION=' + Path('paid_reading.txt').read_text())
-print(act('transfer')['phase'])
-print(act('commission')['phase'])
-```"""
-else:
-    message = """```python
-from pathlib import Path
-reading = act('observe', x=[0] * 740)['reading']
-Path('paid_reading.txt').write_text(str(reading))
-print(f'FIRST_OBSERVATION={reading}')
-```"""
+message = answer(prompt)
 emit({"type": "assistant", "session_id": session, "message": {
     "model": MODEL, "content": [{"type": "text", "text": message}]}})
 emit({"type": "result", "subtype": "success", "is_error": False, "session_id": session,

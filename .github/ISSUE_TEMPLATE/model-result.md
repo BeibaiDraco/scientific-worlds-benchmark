@@ -10,7 +10,7 @@ title: "[Result] "
 |---|---|
 | Release tag or commit | |
 | Model, returned model ID and provider | |
-| Agent scaffold and model settings | |
+| Harness, version or adapter revision, and model settings | |
 | Condition (M, N0 or F) and world families (S, B or C) | |
 | Sampling rule and pre-run commitments | |
 | Budgets per session (wall time, tokens, turns, worker CPU and capital) | |

@@ -13,8 +13,33 @@ from plan_m import build_plan
 
 
 class EvaluationPlans(unittest.TestCase):
-    def test_default_public_panel_is_balanced_and_all_seeds_are_fresh(self):
+    def test_default_matches_the_study_design_with_new_instances(self):
         p = build_plan()
+        self.assertEqual((p["planned_sessions"], p["distinct_worlds"], p["aggregate_session_hours"],
+                          p["aggregate_generated_token_ceiling"]), (25, 19, 286, 28_600_000))
+        slots = p["slots"]
+        self.assertEqual(Counter(s["group"] for s in slots), {"repeat": 7, "panel": 15, "pilot": 3})
+        self.assertEqual(Counter(s["family"] for s in slots), {"B": 13, "S": 6, "C": 6})
+        self.assertEqual(Counter(s["wording"] for s in slots[:7]), {"material": 4, "neural": 3})
+        self.assertEqual(Counter(s["family"] for s in slots[7:22]), {"B": 5, "S": 5, "C": 5})
+        self.assertEqual([s["family"] for s in slots[22:]], list("SBC"))
+        self.assertEqual(len({s["label"] for s in slots}), 25)
+        self.assertEqual(len({s["arguments"][-1] for s in slots[:7]}), 1)
+        seeds = {s["arguments"][-1] for s in slots}
+        self.assertEqual(len(seeds), 19)
+        self.assertNotIn("101", seeds)
+        self.assertTrue(seeds.isdisjoint(s["arguments"][-1] for s in build_plan()["slots"]))
+        for s in slots:
+            self.assertEqual(s["runner"], "public")
+            if s["group"] == "repeat":
+                self.assertEqual(s["arguments"][4:6], ["--repeat-view", s["wording"]])
+                self.assertEqual((s["family"], s["wall_seconds"], s["generated_tokens"]), ("B", 36000, 1000000))
+            else:
+                self.assertNotIn("--repeat-view", s["arguments"])
+                self.assertEqual((s["wording"], s["wall_seconds"], s["generated_tokens"]), ("neural", 43200, 1200000))
+
+    def test_all_fresh_option_retains_the_previous_design(self):
+        p = build_plan(repeats=0)
         self.assertEqual((p["planned_sessions"], p["distinct_worlds"], p["aggregate_session_hours"],
                           p["aggregate_generated_token_ceiling"]), (25, 25, 300, 30_000_000))
         self.assertEqual(Counter(s["family"] for s in p["slots"]), {"B": 9, "S": 8, "C": 8})

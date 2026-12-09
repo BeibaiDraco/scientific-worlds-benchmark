@@ -6,6 +6,7 @@ import errno,hashlib,json,math,os,select,shutil,signal,socket,struct,subprocess,
 from pathlib import Path
 from binding import HERE,digest,load_release,runtime_manifest
 from interrupts import guarded
+import panel
 
 
 class MeterError(RuntimeError):pass
@@ -162,7 +163,7 @@ def validate_terminal(row,binding):
 
 class Console:
     def __init__(self, packet, output, work, arm, deadline, history_dir, *,
-                 release, commitment, runtime, core):
+                 release, commitment, runtime, core, repeat_view=None):
         self.release=Path(release).resolve();self.mods=load_release(self.release)
         self.mods['integrity'].verify_packet(packet,commitment)
         self.runtime_path=Path(runtime).resolve()
@@ -178,6 +179,11 @@ class Console:
             raise ValueError('explicit_existing_private_directories_required')
         self.deadline=deadline
         self.contract=self.mods['resources'].CONTRACT
+        if repeat_view:
+            if arm != "M" or repeat_view not in panel.VIEWS:
+                raise ValueError("Invalid repeat profile")
+            self.contract = dict(self.contract, wall_seconds=panel.REPEAT_SECONDS,
+                                 generated_tokens=panel.REPEAT_TOKENS)
         self.turn=0;self.turn_limit=self.contract['turns'];self.cpu=0.;self.tokens=0
         self.live_calls=0;self.worker_wall_s=0.;self.action_wall_s=0.
         self.accounting_complete=True
@@ -186,13 +192,14 @@ class Console:
         prompts=self.mods['prompts']
         if arm not in prompts.ARMS:raise ValueError('unsupported_information_condition')
         for name in ('RULES.md','task.json'):
-            shutil.copyfile(prompts.ASSETS/name,self.work/name)
+            source = panel.rules(repeat_view) if name == 'RULES.md' and repeat_view else prompts.ASSETS/name
+            shutil.copyfile(source,self.work/name)
         disclosed={}
         for name,content in prompts.disclosures(packet,arm).items():
             (self.work/name).write_bytes(content);(self.out/('provided_'+name)).write_bytes(content)
             disclosed[name]=hashlib.sha256(content).hexdigest()
         write(self.out/'provided_hashes.json',disclosed)
-        self.initial_prompt=prompts.initial(packet,arm)
+        self.initial_prompt = panel.repeat_prompt(prompts, repeat_view) if repeat_view else prompts.initial(packet,arm)
         (self.out/'initial_prompt.txt').write_text(self.initial_prompt)
 
     def budget(self):

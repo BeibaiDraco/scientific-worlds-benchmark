@@ -14,52 +14,45 @@ Before making a live model call, give the operator a concrete proposal and ask f
 | What total token, money or subscription limit applies? What per-reply limit should I set? | Show the ceilings below and obtain a separate allowance for the live probe and short practice. Agree when to pause and review spending. |
 | Where should I save the run sheet, individual results and replays? | Keep private seeds in one operator-only plan and use a separate result directory per model and session. |
 
-A coding agent with only the public clone might ask, “I propose 25 new M worlds on your Linux host, one session at a time, with one short practice first. The scored sessions can use up to 30 million generated tokens altogether. Which model and harness should I use, what spending ceiling should I enforce, and would you like to change the count or concurrency?”
+## Sample one panel, then reuse the sheet
 
-## Choose the worlds
+Run this once before evaluating the first model. The planner writes an exclusive, operator-only JSON file and makes no model calls.
 
-Astra succeeded twice on **one** B-family world, once with material wording and once with neural wording. Both attempts had to discover the useful organization. Repeating that world tests whether another model can rediscover a known solution under the same conditions. Fresh worlds test how well that ability carries over. [Audited session history](method.md#same-world-repeats)
+```bash
+python3 examples/plan_m.py runs/panel.json
+```
 
-| Plan | Attempts on the original world | New neural M worlds in B, S, C order | Distinct physical worlds |
-|---|---|---|---:|
-| Public clone (default) | None | 25 worlds, 9 B, 8 S and 8 C | 25 |
-| With the organizer’s original setup | 7 fresh starts on one world, 4 with material wording followed by 3 with neural wording | 18 worlds, 6 each in B, S and C | 19 |
+| Slots | Physical worlds | Wording and per-session ceiling |
+|---|---|---|
+| 1–7 | One newly sampled B world, including the same targets and deployment inputs | Alternate material and neural, starting and ending with material. Each gets 10 hours and 1M generated tokens. |
+| 8–22 | Five different S, five B and five C worlds | Neural, 12 hours and 1.2M tokens each |
+| 23–25 | One additional S, B and C world, matching the pilot family mix | Neural, 12 hours and 1.2M tokens each |
 
-For either plan, the operator can first let the model try the **retired public practice case**. Use `--public-example` in the [practice command](harnesses.md#probe-practice-and-replay). It starts with all 5,200 capital, no observations and zero installed devices. It uses the relabelled physical structure in the public teaching replay and public deployment inputs. The working circuits are published, so this practice is excluded from the score. The separate `python3 evidence/replay.py` command demonstrates the saved winning design with zero model calls.
+The total is **25 attempts on 19 worlds**, 286 active session-hours and 28.6M generated tokens at most. All sessions have the same capital, worker, memory and turn limits. The first seven start independently with empty histories. Use the same run sheet when comparing models. Generating a second sheet changes every world.
 
-The seven reference sessions require the organizer-held plant, targets, deployment inputs, wording and historical budget. Verify those commitments before reserving the slots. The public practice case and seed 101 cannot substitute for the original. The new worlds are sampled afresh in both plans. Matching the historical session count alone does not give a same-world comparison.
+The authors’ two M deliveries came on one B world chosen for follow-up after the first delivery. The public planner samples its repeated B world before observing results. This matches the structure and budgets of the study. Difficulty can differ, and the public instances cannot stand in for the authors’ exact worlds. [Historical methods](method.md#same-world-repeats)
+
+## Launch each agreed session
+
+Append the entire slot’s `arguments` array to `python host/run.py run NEW_DIRECTORY` alongside the provider, exact model and per-reply limit. The runner sets both budgets and wording from `--repeat-view`. Keep the common seed, use separate output directories and replay each session. The setup agent or scheduler enforces `max_concurrent_sessions`. Keep the order through successes and verified zeroes. Do not give the participant the run sheet or previous session files.
+
+A short practice run with `--public-example` uses a relabelled case with published controllers and new deployment inputs. It is excluded from the score. The practice case and seed 101 cannot substitute for the repeated world.
+
+## Other plans and earlier sheets
+
+- Use `--all-fresh` for the previous 25-world design (9 B, 8 S, 8 C, 300 hours and 30M generated tokens). Custom counts other than 25 use fresh worlds by default. Use `--parallel` to adjust the concurrency ceiling.
+- The legacy `--reference-repeats 7` reserves seven slots for an organizer-held original and draws 18 new worlds. Those reservations have no public launch arguments. The remaining new draws do not match the paper instances.
+- For an exact comparison on the authors’ worlds, use the separately supplied operator kit. Reconcile existing sessions before spending more. A matching family name or slot number is insufficient.
+- Existing sheets retain their original meaning. Never overwrite a running plan or pool different designs under one panel name. Use current main for the 19-world public default.
 
 ## Budget and concurrency
 
-| Plan for one model | Per-session ceiling | Total generated-token ceiling | Total active session-hours |
-|---|---|---:|---:|
-| 25 new (default) | 12 hours and 1.2M tokens | 30M | 300 |
-| 7 original repeats + 18 new | Original 10 hours and 1.0M tokens. New 12 hours and 1.2M tokens. | 28.6M | 286 |
-
-These are maximum allowances for the scored sessions. Participants may finish early. Input-token charges, provider pricing, quota resets and queuing affect the operator’s bill and calendar time. Concurrent sessions draw on the same approved total. The runner enforces per-session limits. If the operator sets a hard campaign ceiling, reserve the maximum exposure of in-flight sessions when admitting the next one, or agree on a smaller pilot.
+These are maximum allowances. Input-token charges, service pricing, quota resets and queuing affect actual cost and elapsed time. Account for live probes and practice separately. Reserve sufficient allowance for all simultaneous sessions.
 
 Give concurrent sessions separate workspaces, histories, output directories and worker CPU allocations. Each worker uses one core and up to 2 GiB of memory. Reserve extra memory for the host and model client. The public worker picks the first CPU in its process’s allowed affinity set, so assign disjoint CPU sets to concurrent launches. Provider limits can be shared across jobs even when the host has spare cores. If quota or infrastructure interrupts a session, retain its usage and receipts, leave its outcome unresolved pending audit, and pause new admissions as needed. A replay-verified scientific zero counts and the next planned slot can proceed.
 
-## Write the run sheet without making a model call
-
-From the repository root, choose one command. Use the run sheet across models for a matched comparison.
-
-```bash
-# Public clone, 25 fresh worlds, one session at a time.
-python3 examples/plan_m.py runs/panel.json
-
-# With the organizer’s historical setup, reserve the first seven sessions for the original world.
-python3 examples/plan_m.py runs/panel-with-reference.json --reference-repeats 7
-```
-
-The planner creates a new private file and prints counts and budget ceilings. It makes no provider calls and submits no jobs. Use `--sessions` to change the total and `--parallel` to change the concurrency limit. Reference slots count toward the total. Save the model ID, harness revision, effort, reply cap, host and approved spending limit alongside the run sheet before starting. Keep the file’s private seeds away from participants.
-
-If you use the pinned v1.3.0 release, pass `--sessions 25` explicitly for the public plan. Use the current `main` branch for the seven-session reference mix above. Keep existing run sheets unchanged.
-
-For each slot marked `public`, the setup agent passes its `arguments` array to `python host/run.py run` along with the agreed model connection, per-reply cap and a fresh output directory. Replay that directory after the session. The setup agent or its scheduler enforces `max_concurrent_sessions`. Slots marked `organizer-reference` are reservations for the organizer’s historical environment. The public runner has the current neural prompts and budgets. Keep the registered count and world order through successes and valid zeroes.
-
 ## Report one M score
 
-Report **100 × successful sessions / audited scored sessions** with the counts. Include planned sessions, distinct worlds, reference repeats, and pending or technically unresolved sessions. One success and 24 valid zeroes give **4% (1/25)**. With one success, 23 valid zeroes and one unresolved attempt, report **4.2% (1/24), one unresolved out of 25 planned**.
+Report **100 × successful sessions / audited scored sessions** with the counts. Include planned sessions, distinct worlds, sampling method, repeat outcomes by wording, and pending or technically unresolved sessions. One success and 24 valid zeroes give **4% (1/25)**. With one success, 23 valid zeroes and one unresolved attempt, report **4.2% (1/24), one unresolved out of 25 planned**.
 
 When comparing with the [published Astra and Opus scores](method.md#publication-score), report the world mix alongside the pooled score. Seven attempts on one selected world measure rediscovery on that world.

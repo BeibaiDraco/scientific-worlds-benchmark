@@ -43,17 +43,21 @@ def run_all(directory):
             env.pop("SW_API_KEY", None)
             routes = {"codex": [], "gemini": [], "claude-code": [], "chat-completions": ["--base-url", url],
                       "command": ["--adapter", str(ROOT / "examples/http_harness.py"), "--adapter-env", "MODEL_BASE_URL"]}
-            # The last case exercises the public practice specimen with the same two worker programs.
-            cases = [(name, name) for name in routes] + [("public-reference-practice", "command")]
+            # Both repeat views use the same public fixture. No private packets or live models.
+            cases = [(name, name) for name in routes] + [
+                ("public-reference-practice", "command"), ("material", "gemini"), ("neural", "gemini")]
             for label, name in cases:
                 run = directory / label
                 flags = routes[name]
                 source = ["--public-example"] if label == "public-reference-practice" else ["--seed", "101"]
+                repeat = label in ("material", "neural")
+                limits = [] if repeat else ["--turns", "2", "--seconds", "180"]
+                if repeat:
+                    source = ["--packet-dir", str(directory / "gemini/instance"), "--repeat-view", label]
                 model = "fixture-claude" if name == "claude-code" else "fixture-model"
                 cli = [sys.executable, str(ROOT / "host/run.py")]
                 subprocess.run([*cli, "run", str(run), "--provider", name, "--model", model, *flags,
-                                "--family", "B", "--condition", "M", *source, "--turns", "2",
-                                "--seconds", "180", "--reply-tokens", "2048"], env=env, check=True,
+                                "--family", "B", "--condition", "M", *source, *limits, "--reply-tokens", "2048"], env=env, check=True,
                                stdout=subprocess.DEVNULL, timeout=210)
                 proc = subprocess.run([*cli, "replay", str(run)], check=True, capture_output=True, timeout=45)
                 expected = {"replayed_actions": 3, "phase": "dead", "delivery": 0}
@@ -63,6 +67,14 @@ def run_all(directory):
                                            else "self-reported")
                 assert result["physical_state"]["shots"] == 1 and result["worker_blocks"] == result["model_turns"] == 2
                 assert result["reported_generated_tokens"] == 26 and result["formal_score_eligible"] is False
+                if repeat:
+                    config = json.loads((run / "config.json").read_bytes())
+                    request = json.loads((run / "records/request_000001.json").read_bytes())
+                    assert config["wall_budget_seconds"] == 36000 and config["wording"] == label
+                    assert request["remaining"]["known_generated_tokens_remaining"] == 1000000
+                    assert request["prompt"].startswith((run / "records/initial_prompt.txt").read_text())
+                    assert "Operator development cap" not in request["prompt"]
+                    assert (run / "work/RULES.md").read_bytes() == (run / "instance/public/RULES.md").read_bytes()
                 turn = json.loads((run / "history/turn_000002.json").read_bytes())
                 assert "PERSISTED_OBSERVATION=" in turn["result"]["stdout"], name
                 print(f"{label}: two worker turns, one observation and three replayed actions", flush=True)

@@ -13,11 +13,11 @@ cd scientific-worlds-benchmark
 
 Open the clone in your coding agent and paste this prompt.
 
-> Follow `docs/harnesses.md` to evaluate my model and harness on Virtual Brain. Plan 25 full-budget M sessions, one at a time, unless I specify otherwise. Confirm the model, host, world mix, concurrency and spending limit with me before making any model calls. Then set up the adapter, verify one practice replay, run the agreed sessions and return the score, usage and replay locations.
+> Follow `docs/harnesses.md` to evaluate my model and harness on Virtual Brain. Use the default 25-session M plan, including seven fresh starts on the same sampled B world. Run one session at a time unless I specify otherwise. Confirm the model, host, world mix, concurrency and spending limit with me before making any model calls. Then set up the adapter, verify one practice replay, run the agreed sessions and return the score, usage and replay locations.
 
-**The default is 25 M sessions per model and harness**, each with a fresh history and budget. The public plan uses 25 new worlds and runs one session at a time. The short practice run is separate and unscored. To prepare the plan without making any model calls, run `python3 examples/plan_m.py runs/panel.json`.
+**The default is 25 M sessions on 19 newly sampled worlds per model and harness.** Test one B world seven times from scratch (four material descriptions and three neural descriptions). Test 18 other worlds once each, six per family. Practice is separate. Run `python3 examples/plan_m.py runs/panel.json` to write a private run sheet without calling a model.
 
-Astra’s two successes came on **one physical world**. If you have the organizer’s original world and evaluation setup, you can reserve seven of the 25 sessions for fresh attempts on that world and use 18 new worlds for the rest. [25-session plans, costs and parallel setup](docs/evaluation-plan.md)
+This matches the authors’ session counts, wording mix and budgets. The authors selected their repeated world after a success. The public planner draws its repeated world before any results are known. For a direct comparison between your models, share one run sheet across them. The original paper instances stay with the organizers. [World selection, costs and alternatives](docs/evaluation-plan.md)
 
 Your coding agent operates the benchmark. The participant uses your chosen model and harness in a separate session. You can connect a model server directly or supply a small adapter. The host handles simulation, budgets and scoring.
 

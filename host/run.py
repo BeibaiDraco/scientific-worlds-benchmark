@@ -12,6 +12,7 @@ import tempfile
 import time
 from contextlib import contextmanager
 
+import panel
 from binding import capture_runtime
 from antigravity import Antigravity
 from claude_code import ClaudeCode, EFFORTS
@@ -55,18 +56,35 @@ def time_left(seconds):
         signal.signal(signal.SIGALRM, previous)
 
 
-def prepare_packet(run, family, seed, *, public_example=False):
+def prepare_packet(run, family, seed, *, public_example=False, repeat_view=None, packet_dir=None):
     packet = run / "instance"
     # Generation requires an exclusive directory rename on its own filesystem.
     # The run can live on shared storage that does not support that operation.
     with tempfile.TemporaryDirectory(prefix="sw-instance-") as temporary:
         staged = Path(temporary) / "instance"
-        if public_example:
+        if packet_dir:
+            # Copy only the three pieces of physics. Never trust an outside prompt or executable.
+            if public_example or seed is not None:
+                raise ValueError("A fixed packet cannot be combined with another source.")
+            (staged / "judge").mkdir(parents=True)
+            (staged / "public").mkdir()
+            for name in ("material.json", "targets.json", "environments.json"):
+                src = packet_dir / "judge" / name
+                if src.is_symlink() or not src.is_file():
+                    raise ValueError("Invalid judge file: " + name)
+                shutil.copyfile(src, staged / "judge" / name)
+            for name in ("task.json", "RULES.md"):
+                shutil.copyfile(ENGINE / "assets" / name, staged / "public" / name)
+            if world.World(staged).spec["grade"] != family:
+                raise ValueError("Fixed packet family differs from the scheduled family.")
+        elif public_example:
             if family != "B" or seed is not None:
                 raise ValueError("The retired public example has a fixed B world and fixed deployment streams.")
             prepare_teaching_packet(staged)
         else:
             world.generate(staged, family, {"master": seed, "purpose": "engineering"})
+        if repeat_view:
+            shutil.copyfile(panel.rules(repeat_view), staged / "public/RULES.md")
         hashes = integrity.hashes(staged)
         shutil.copytree(staged, packet)
         if integrity.hashes(packet) != hashes:
@@ -75,7 +93,7 @@ def prepare_packet(run, family, seed, *, public_example=False):
     return packet
 
 
-def setup(run, family, arm, seed, seconds, turns, *, public_example=False):
+def setup(run, family, arm, seed, seconds, turns, *, public_example=False, repeat_view=None, packet_dir=None):
     if sys.platform != "linux" or os.geteuid() == 0:
         raise RuntimeError("Use an unprivileged account on an x86-64 Linux host.")
     for part in ("records", "work", "history"):
@@ -84,13 +102,14 @@ def setup(run, family, arm, seed, seconds, turns, *, public_example=False):
     mounts = [Path("/usr"), Path(runtime["base_prefix"]), Path(runtime["scientific_path"])]
     if any(path.is_relative_to(m) for path in (ROOT, run) for m in mounts):
         raise ValueError("Keep the checkout and run outside the worker's read-only runtime mounts.")
-    packet = prepare_packet(run, family, seed, public_example=public_example)
+    packet = prepare_packet(run, family, seed, public_example=public_example,
+                            repeat_view=repeat_view, packet_dir=packet_dir)
     console = Console(packet, run / "records", run / "work", arm, time.monotonic() + seconds,
                       run / "history", release=ENGINE, commitment=run / "commitment.json",
-                      runtime=run / "runtime.json", core=min(os.sched_getaffinity(0)))
+                      runtime=run / "runtime.json", core=min(os.sched_getaffinity(0)), repeat_view=repeat_view)
     console.turn_limit = turns
     template = ROOT / "benchmark/prompts" / f"neural-{family}-{arm}.txt"
-    if template.read_bytes() != console.initial_prompt.encode():
+    if not repeat_view and template.read_bytes() != console.initial_prompt.encode():
         raise ValueError("Initial condition prompt differs from the release.")
     return console
 
@@ -193,7 +212,7 @@ def evaluate(console, args, run, client=None):
         if seconds <= 0 or tokens <= 0 or remaining["worker_cpu_seconds_remaining"] <= 0:
             return "budget-exhausted"
         prompt = console.prompt(history)
-        if args.turns != resources.TURNS or args.seconds != resources.WALL_SECONDS:
+        if args.turns != resources.TURNS or args.seconds != console.contract["wall_seconds"]:
             prompt += f"\nOperator development cap: {args.turns} turns and {args.seconds} wall seconds."
         response_format = None
         if args.command == "exercise":
@@ -215,7 +234,7 @@ def evaluate(console, args, run, client=None):
         console.tokens += used
         if used > request["max_tokens"]:
             raise ValueError("The provider exceeded the requested reply-token limit.")
-        if console.tokens > resources.TOKEN_LIMIT or time.monotonic() >= console.deadline:
+        if console.tokens > console.contract["generated_tokens"] or time.monotonic() >= console.deadline:
             return "budget-exhausted"
         if message.strip() == "FINISH":
             return "participant-finished"
@@ -284,12 +303,15 @@ def main():
             source = cmd.add_mutually_exclusive_group()
             source.add_argument("--seed", type=int, help="Operator-only seed. Generated if omitted.")
             if name == "run":
+                source.add_argument("--packet-dir", type=Path, help="Trusted operator packet containing judge/ (M only)")
+                cmd.add_argument("--repeat-view", choices=("material", "neural"),
+                                 help="Use the ten-hour, one-million-token B repeat contract")
                 source.add_argument("--public-example", action="store_true",
                                     help="Start the retired, relabelled B practice world with an empty history.")
             cmd.add_argument("--base-url", help="Chat-completions API base URL")
             cmd.add_argument("--model", required=True, help="Exact response model identifier")
             cmd.add_argument("--turns", type=int, default=resources.TURNS)
-            cmd.add_argument("--seconds", type=int, default=resources.WALL_SECONDS)
+            cmd.add_argument("--seconds", type=int)
             cmd.add_argument("--reply-tokens", type=int, default=8192)
             if name == "run":
                 provider_options(cmd, "chat-completions")
@@ -321,11 +343,22 @@ def main():
         run.mkdir(mode=0o700, parents=True, exist_ok=False)
         provider_probe(args, run)
         return
+    repeat_view = getattr(args, "repeat_view", None)
+    packet_dir = getattr(args, "packet_dir", None)
+    if packet_dir and args.condition != "M":
+        parser.error("--packet-dir is only supported for M.")
+    if repeat_view and (args.family != "B" or args.condition != "M" or
+                        (args.seed is None and not packet_dir)):
+        parser.error("--repeat-view requires a B/M run with an explicit shared seed or fixed packet.")
+    wall = panel.REPEAT_SECONDS if repeat_view else resources.WALL_SECONDS
+    tokens = panel.REPEAT_TOKENS if repeat_view else resources.TOKEN_LIMIT
+    if getattr(args, "seconds", None) is None:
+        args.seconds = wall
     testing = args.command == "qualify"
     if testing:
         args.family, args.condition, args.seed, args.turns, args.seconds = "B", "M", 101, 1, 180
-    elif not (0 < args.turns <= resources.TURNS and 0 < args.seconds <= resources.WALL_SECONDS
-              and 0 < args.reply_tokens <= resources.TOKEN_LIMIT):
+    elif not (0 < args.turns <= resources.TURNS and 0 < args.seconds <= wall
+              and 0 < args.reply_tokens <= tokens):
         parser.error("Development limits must be positive and within the release contract.")
     if args.command == "exercise":
         args.family, args.condition, args.seed = "B", "M", 101
@@ -336,10 +369,12 @@ def main():
         parser.error("--public-example requires family B.")
     run.mkdir(mode=0o700, parents=True, exist_ok=False)
     seed = args.seed
-    if seed is None and not public_example:
+    if seed is None and not public_example and not packet_dir:
         seed = secrets.randbits(128)
     config = {"schema": 1, "track": {"qualify": "worker-check", "exercise": "guided-integration", "run": "self-reported"}[args.command],
               "family": args.family, "condition": args.condition, "seed": seed,
+              "wording": repeat_view or "neural", "generated_token_budget": tokens,
+              "source": "packet" if packet_dir else ("practice" if public_example else "sampled"),
               "model": getattr(args, "model", None), "temperature": 0 if not testing else None, "turn_budget": args.turns,
               "wall_budget_seconds": args.seconds, "reply_token_limit": getattr(args, "reply_tokens", None),
               "formal_score_eligible": False}
@@ -358,7 +393,8 @@ def main():
             if args.provider == "claude-code":
                 config["claude_code_version"] = config["client_version"]
         write(run / "config.json", config)
-        console = setup(run, args.family, args.condition, seed, args.seconds, args.turns, public_example=public_example)
+        console = setup(run, args.family, args.condition, seed, args.seconds, args.turns, public_example=public_example,
+                        repeat_view=repeat_view, packet_dir=packet_dir)
         status = qualify(console) if testing else evaluate(console, args, run, client)
         result = {"status": status, "delivery": None if testing else int(console.w.phase == "survived"),
                   "physical_state": console.w.state(), "worker_cpu_seconds": console.cpu,

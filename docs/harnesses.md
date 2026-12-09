@@ -1,10 +1,10 @@
 # Evaluate a model with your own harness
 
-Use the [one-sentence setup prompt](../README.md#test-your-own-model) in a clone of this repository. The coding agent that reads the repository is the **operator**. It installs dependencies, chooses a connection and reports results. Start the evaluated **participant** in a separate session. The host sends it the original task prompt and its running console history. The participant returns one fenced Python program per turn, or `FINISH`. Only the metered Linux worker executes the program.
+Use the [setup prompt](../README.md#test-your-own-model) in a clone of this repository. The coding agent that reads the repository is the **operator**. It installs dependencies, chooses a connection and reports results. Start the evaluated **participant** in a separate session. The host sends it the original task prompt and its running console history. The participant returns one fenced Python program per turn, or `FINISH`. Only the metered Linux worker executes the program.
 
 ## Agree on the run before spending quota
 
-Ask the operator which model and harness to use, where it will run, how many **complete M sessions** they want and how many may run at the same time. Offer 20 sessions per model with a concurrency limit of one. Confirm access to the original reference world, the per-session and total spending limits, and the local result directory. Present the proposed world mix and its maximum cost in generated tokens before the first live provider request. A local check or a saved plan uses no model calls. [Recommended 20-session plans and run sheet](evaluation-plan.md)
+Plan **25 full-budget M sessions per model and harness**, one at a time, unless the operator requests a different count or concurrency limit. Run `python3 examples/plan_m.py runs/panel.json` to prepare the default plan on 25 new worlds without making model calls. If the operator has the original reference setup, offer seven attempts on that world and 18 new worlds instead. Confirm the model, harness, host, world mix, concurrency, result directory, per-session limits and total spending allowance before the first live request. Include the generated-token ceiling and the separate probe and practice costs in the proposal. [25-session plans and run sheet](evaluation-plan.md)
 
 ## Start on a public world
 

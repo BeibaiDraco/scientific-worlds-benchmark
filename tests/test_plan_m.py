@@ -13,27 +13,33 @@ from plan_m import build_plan
 
 
 class EvaluationPlans(unittest.TestCase):
-    def test_public_panel_is_balanced_and_all_seeds_are_fresh(self):
-        p = build_plan(20, 1)
+    def test_default_public_panel_is_balanced_and_all_seeds_are_fresh(self):
+        p = build_plan()
         self.assertEqual((p["planned_sessions"], p["distinct_worlds"], p["aggregate_session_hours"],
-                          p["aggregate_generated_token_ceiling"]), (20, 20, 240, 24_000_000))
-        self.assertEqual(Counter(s["family"] for s in p["slots"]), {"B": 7, "S": 7, "C": 6})
+                          p["aggregate_generated_token_ceiling"]), (25, 25, 300, 30_000_000))
+        self.assertEqual(Counter(s["family"] for s in p["slots"]), {"B": 9, "S": 8, "C": 8})
         self.assertEqual(p["slots"][0]["family"], "B")
-        self.assertEqual(len({s["id"] for s in p["slots"]}), 20)
+        self.assertEqual(len({s["id"] for s in p["slots"]}), 25)
         seeds = {s["arguments"][-1] for s in p["slots"]}
-        self.assertEqual(len(seeds), 20)
+        self.assertEqual(len(seeds), 25)
         self.assertNotIn("101", seeds)
 
     def test_reference_reservations_cannot_be_launched_as_fresh_worlds(self):
-        p = build_plan(20, 2, 5)
+        p = build_plan(parallel=2, repeats=7)
         self.assertEqual((p["max_concurrent_sessions"], p["distinct_worlds"], p["aggregate_session_hours"],
-                          p["aggregate_generated_token_ceiling"]), (2, 16, 230, 23_000_000))
-        reference, fresh = p["slots"][:5], p["slots"][5:]
+                          p["aggregate_generated_token_ceiling"]), (2, 19, 286, 28_600_000))
+        reference, fresh = p["slots"][:7], p["slots"][7:]
         self.assertEqual({s["world"] for s in reference}, {"reference-world"})
-        self.assertEqual(Counter(s["wording"] for s in reference), {"neural": 3, "material": 2})
+        self.assertEqual(Counter(s["wording"] for s in reference), {"neural": 3, "material": 4})
         self.assertTrue(all(s["runner"] == "organizer-reference" and "arguments" not in s for s in reference))
-        self.assertEqual(Counter(s["family"] for s in fresh), {"B": 5, "S": 5, "C": 5})
+        self.assertEqual(Counter(s["family"] for s in fresh), {"B": 6, "S": 6, "C": 6})
         self.assertTrue(all(s["runner"] == "public" for s in fresh))
+
+    def test_custom_count_keeps_the_previous_reference_schedule(self):
+        p = build_plan(20, 2, 5)
+        self.assertEqual((len(p["slots"]), p["distinct_worlds"], p["aggregate_session_hours"],
+                          p["aggregate_generated_token_ceiling"]), (20, 16, 230, 23_000_000))
+        self.assertEqual([s["wording"] for s in p["slots"][:5]], ["neural", "material"] * 2 + ["neural"])
 
     def test_smaller_pilot_and_invalid_concurrency(self):
         self.assertEqual(build_plan(1, 1)["planned_sessions"], 1)
@@ -41,13 +47,26 @@ class EvaluationPlans(unittest.TestCase):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 build_plan(*args)
 
+    def test_cli_accepts_a_smaller_plan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pilot.json"
+            subprocess.run([sys.executable, str(ROOT / "examples/plan_m.py"), str(path),
+                            "--sessions", "3", "--parallel", "2"], check=True, capture_output=True)
+            plan = json.loads(path.read_bytes())
+            self.assertEqual((plan["planned_sessions"], len(plan["slots"]), plan["max_concurrent_sessions"]),
+                             (3, 3, 2))
+
     def test_cli_writes_an_exclusive_private_plan(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "plan.json"
-            argv = [sys.executable, str(ROOT / "examples/plan_m.py"), str(path), "--sessions", "1"]
+            argv = [sys.executable, str(ROOT / "examples/plan_m.py"), str(path)]
             result = subprocess.run(argv, check=True, capture_output=True, text=True)
             original = path.read_bytes()
-            self.assertNotIn(json.loads(original)["slots"][0]["arguments"][-1], result.stdout)
+            plan = json.loads(original)
+            self.assertEqual((plan["planned_sessions"], len(plan["slots"]), plan["max_concurrent_sessions"]),
+                             (25, 25, 1))
+            for slot in plan["slots"]:
+                self.assertNotIn(slot["arguments"][-1], result.stdout)
             self.assertEqual(os.stat(path).st_mode & 0o077, 0)
             self.assertNotEqual(subprocess.run(argv, capture_output=True).returncode, 0)
             self.assertEqual(path.read_bytes(), original)

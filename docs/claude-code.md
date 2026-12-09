@@ -1,5 +1,7 @@
 # Run Scientific Worlds with Claude Code
 
+The [default M evaluation](evaluation-plan.md) covers **25 full-budget sessions**, one at a time. Prepare the private run sheet with `python3 examples/plan_m.py runs/panel.json` and confirm the spending limit before contacting Claude. The probe and practice below are separate from the 25 sessions. Follow the [evaluation workflow](harnesses.md) to run and replay each planned session.
+
 Use your own Claude subscription and the official `claude` executable on the evaluation host. Install a current version that supports `--restricted`, `--safe-mode` and `--no-session-persistence`. A provider probe can run on macOS or Linux. Running participant programs requires the [qualified Linux worker](run.md), its Python environment and the regular benchmark dependencies. [Claude Code setup](https://code.claude.com/docs/en/quickstart) · [CLI reference](https://code.claude.com/docs/en/cli-reference)
 
 ## Verify the host and Claude login

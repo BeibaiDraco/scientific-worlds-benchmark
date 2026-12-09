@@ -7,19 +7,24 @@ from pathlib import Path
 import secrets
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_SESSIONS = 25
 
 
-def build_plan(sessions, parallel, repeats=0):
+def build_plan(sessions=DEFAULT_SESSIONS, parallel=1, repeats=0):
     if not 1 <= parallel <= sessions or not 0 <= repeats <= sessions:
         raise ValueError("Choose at least one session, a concurrency of 1 through the session count, "
                          "and a reference repeat count between zero and the session count.")
     regular = json.loads((ROOT / "benchmark/engine/RESOURCE.json").read_text())
     historical = json.loads((ROOT / "evidence/opus-m-repeats.json").read_text())
+    # Use the published wording mix for the full reference set. Custom counts
+    # retain the original neural-first alternation.
+    reference = historical["sessions"]
     slots, seeds = [], {101}
     for i in range(sessions):
         if i < repeats:
+            wording = reference[i]["wording"] if repeats == len(reference) else ("neural", "material")[i % 2]
             slot = {"runner": "organizer-reference", "world": "reference-world", "family": "B",
-                    "wording": ("neural", "material")[i % 2], "wall_seconds": historical["budget_hours"] * 3600,
+                    "wording": wording, "wall_seconds": historical["budget_hours"] * 3600,
                     "generated_tokens": historical["budget_generated_tokens"]}
         else:
             j = i - repeats
@@ -43,10 +48,11 @@ def build_plan(sessions, parallel, repeats=0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="New operator-only file, e.g. runs/panel.json")
-    parser.add_argument("--sessions", type=int, default=20, help="Full M sessions per model/harness (default 20)")
+    parser.add_argument("--sessions", type=int, default=DEFAULT_SESSIONS,
+                        help="Full M sessions per model/harness (default %(default)s)")
     parser.add_argument("--parallel", type=int, default=1, help="Maximum simultaneous sessions (default 1)")
     parser.add_argument("--reference-repeats", type=int, default=0,
-                        help="Reserve this many slots for the organizer-supplied original protocol")
+                        help="Reserve slots for the original protocol (7 for the published wording mix, default 0)")
     args = parser.parse_args()
     try:
         plan = build_plan(args.sessions, args.parallel, args.reference_repeats)

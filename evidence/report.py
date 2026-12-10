@@ -77,14 +77,36 @@ def opus_repeat_scores(ledger):
             for wording, count in session_counts.items()}
 
 
+def opus_pilot_score(ledger):
+    """Require one audited Opus M outcome on each original Astra pilot world."""
+    if (ledger["model"], ledger["effort"], ledger["condition"], ledger["wording"],
+        ledger["budget_hours"], ledger["budget_generated_tokens"]) != (
+        "claude-opus-5-5", "max", "M", "neural", 12, 1_200_000
+    ):
+        raise ValueError("Unexpected Opus pilot metadata.")
+    astra = json.loads((HERE / "sessions.json").read_bytes())
+    worlds = {r["world"] for r in astra if r["cohort"] == "pilot" and r["condition"] == "M"}
+    rows = ledger["sessions"]
+    if len(worlds) != 3 or len(rows) != 3 or {r["world"] for r in rows} != worlds:
+        raise ValueError("Expected one Opus score for each of the three Astra pilot worlds.")
+    for row in rows:
+        delivery = row["delivered"]
+        if type(delivery) is not int or delivery not in (0, 1):
+            raise ValueError("Missing or invalid Opus pilot delivery.")
+        if delivery and row["installed"] != 8:
+            raise ValueError("A delivery requires eight installed devices.")
+    return sum(row["delivered"] for row in rows), len(rows)
+
+
 def publication_scores(historical):
     """Compute each model's current pool directly from its scored session ledger."""
     astra = historical["conditions"]["M"]
     opus = json.loads((HERE / "opus-m.json").read_bytes())
     matched_rows()  # Validates Opus metadata, unique worlds and binary deliveries.
     repeats = opus_repeat_scores(json.loads((HERE / "opus-m-repeats.json").read_bytes()))
-    opus_wins = sum(r["delivered"] for r in opus["sessions"]) + sum(wins for wins, _ in repeats.values())
-    opus_sessions = len(opus["sessions"]) + sum(count for _, count in repeats.values())
+    pilot_wins, pilot_sessions = opus_pilot_score(json.loads((HERE / "opus-m-pilots.json").read_bytes()))
+    opus_wins = pilot_wins + sum(r["delivered"] for r in opus["sessions"]) + sum(wins for wins, _ in repeats.values())
+    opus_sessions = pilot_sessions + len(opus["sessions"]) + sum(count for _, count in repeats.values())
     counts = {"Astra 6.0 Max": (astra["successes"], astra["sessions"]),
               "Claude Opus 5.5 Max": (opus_wins, opus_sessions)}
     return {name: {"successes": wins, "scored": n, "percent": 100 * wins / n}

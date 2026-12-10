@@ -40,9 +40,9 @@ A model succeeds when it builds all eight working controllers within the session
 | Model | M score | Successful / scored sessions |
 |---|---:|---:|
 | Astra 6.0 Max | **8%** | 2/25 |
-| Claude Opus 5.5 Max | **0%** | 0/22 |
+| Claude Opus 5.5 Max | **0%** | 0/25 |
 
-Results through December 5, 2026. Both models scored 0/15 on the same panel. Both Astra successes came on one other world, first with material wording and later with neural wording. That first success prompted an explicit repeat test. On the same world, Opus scored 0/4 with material wording and 0/3 with neural wording. It ended all seven sessions with zero devices installed. The pooled scores above count each scored session once and reflect different task mixes. [How the scores are calculated](docs/method.md#publication-score) · [Matched panel](docs/method.md#matched-m-comparison) · [Same-world repeats](docs/method.md#same-world-repeats)
+Both models completed the same 25 M slots across 19 worlds. Each scored 0/15 on the matched panel and 0/3 on the original pilots. On the remaining world, each had four material-worded attempts and three neural-worded attempts. Astra delivered once in each wording. Its first success prompted the six further attempts. Opus installed zero devices in all seven attempts there and in its three pilots, the last of which finished December 9, 2026. [Scoring method](docs/method.md#publication-score) · [Pilot outcomes](evidence/opus-m-pilots.json) · [Same-world repeats](docs/method.md#same-world-repeats)
 
 ## Verify the published results
 
@@ -58,6 +58,6 @@ The first command checks the simulation, the nine participant prompts and the re
 
 ## Citation
 
-Xu, Y. (2026). *Solving Virtual Brain* (Version 1.3.0) [Benchmark software]. [v1.3.0 release](https://github.com/BeibaiDraco/scientific-worlds-benchmark/releases/tag/v1.3.0).
+Xu, Y. (2026). *Solving Virtual Brain* (Version 1.3.1) [Benchmark software]. [v1.3.1 release](https://github.com/BeibaiDraco/scientific-worlds-benchmark/releases/tag/v1.3.1).
 
 [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)

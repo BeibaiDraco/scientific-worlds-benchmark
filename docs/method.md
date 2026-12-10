@@ -6,7 +6,11 @@ A session earns one point when all eight devices meet their targets on all 100,0
 
 The headline gives one M delivery percentage per model. Divide its successful M sessions by all of its audited, scored M sessions. A valid zero counts. Each fresh repeat on the same world counts once. A continuation with its original budget also counts once across the interruption. An unresolved outcome is listed separately and contributes to neither count. A model with no scored sessions has no percentage.
 
-Astra's 25 sessions comprise its original material-worded M success, three preliminary sessions, the 15-world panel and six repeats on one selected world. Opus's 22 sessions comprise the same 15-world panel and seven repeats on that selected world. The pooled percentages weight each session equally and describe each model's evaluated mix. [Astra session ledger](../evidence/sessions.json) · [Opus panel ledger](../evidence/opus-m.json) · [Opus repeat ledger](../evidence/opus-m-repeats.json) · [Recompute the score](../evidence/report.py)
+Each model completed 25 M sessions on the same 19 worlds. Each had one session on each of 15 panel worlds, one on each of three pilot worlds, and seven on the world selected after Astra's first success. The seven attempts comprise four material-worded and three neural-worded sessions. The denominator counts sessions, so the selected world has seven entries. [Astra session ledger](../evidence/sessions.json) · [Opus panel](../evidence/opus-m.json) · [Opus pilots](../evidence/opus-m-pilots.json) · [Opus repeats](../evidence/opus-m-repeats.json) · [Recompute the score](../evidence/report.py)
+
+## Three original pilot worlds
+
+Opus completed the three neural-worded M pilots on December 9, 2026, with the same per-session limits as the 15-world panel. In all three it chose to finish with zero devices installed. Independent replay reproduced all 5,674 physical actions. Each public pilot label matches the same world in Astra's ledger. Astra also scored 0/3, with a known code-extraction defect in its historical pilot runs. Opus used its corrected panel runner. [Opus pilot outcomes and receipt hashes](../evidence/opus-m-pilots.json) · [Astra pilot records](../evidence/sessions.json)
 
 ## Matched M comparison
 

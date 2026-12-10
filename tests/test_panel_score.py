@@ -5,7 +5,7 @@ from pathlib import Path
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "evidence"
 sys.path.insert(0, str(EVIDENCE))
-from report import matched_score, opus_repeat_scores, publication_scores, scorecard
+from report import matched_score, opus_pilot_score, opus_repeat_scores, publication_scores, scorecard
 
 
 class MatchedScore(unittest.TestCase):
@@ -45,8 +45,26 @@ class OpusRepeatScore(unittest.TestCase):
         with self.assertRaises(ValueError):
             opus_repeat_scores(self.ledger)
 
-    def test_publication_totals_include_the_seven_repeats_once(self):
+
+class OpusPilotScore(unittest.TestCase):
+    def setUp(self):
+        self.ledger = json.loads((EVIDENCE / "opus-m-pilots.json").read_bytes())
+
+    def test_duplicate_cannot_replace_a_pilot(self):
+        self.ledger["sessions"][2] = self.ledger["sessions"][0]
+        with self.assertRaises(ValueError):
+            opus_pilot_score(self.ledger)
+
+    def test_pilot_scores_come_from_the_deliveries(self):
+        row = self.ledger["sessions"][0]
+        row.update(delivered=1, installed=8)
+        self.assertEqual(opus_pilot_score(self.ledger), (1, 3))
+        row["delivered"] = None
+        with self.assertRaises(ValueError):
+            opus_pilot_score(self.ledger)
+
+    def test_publication_totals_include_each_pilot_and_repeat_once(self):
         self.assertEqual(publication_scores(scorecard()), {
             "Astra 6.0 Max": {"successes": 2, "scored": 25, "percent": 8.0},
-            "Claude Opus 5.5 Max": {"successes": 0, "scored": 22, "percent": 0.0},
+            "Claude Opus 5.5 Max": {"successes": 0, "scored": 25, "percent": 0.0},
         })

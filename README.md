@@ -58,6 +58,6 @@ The first command checks the simulation, the nine participant prompts and the re
 
 ## Citation
 
-Xu, Y. (2026). *The Measure of Worlds: Virtual Brain* (Version 1.3.0) [Benchmark software]. [Versioned source](https://github.com/BeibaiDraco/scientific-worlds-benchmark/tree/v1.3.0).
+Xu, Y. (2026). *Solving Virtual Brain* (Version 1.3.0) [Benchmark software]. [v1.3.0 release](https://github.com/BeibaiDraco/scientific-worlds-benchmark/releases/tag/v1.3.0).
 
 [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)

@@ -1,0 +1,240 @@
+{
+  "model": "deepseek-v4-pro:0813",
+  "effort": "max",
+  "condition": "M",
+  "worlds": 19,
+  "unit": "scheduled slot",
+  "source_receipt_sha256": "9ace91b38b30ba86733565e85e67d0efe4fbf8c3c1c878d19d26f48f64a9b79b",
+  "slots": [
+    {
+      "slot": "material-1",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 8,
+      "replayed_actions": 2973,
+      "result_sha256": "b32688e1431f0c26cce3f79fff12ec0f74b696f27ef6315b401b1cd35c52bc7f"
+    },
+    {
+      "slot": "neural-1",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 3118,
+      "result_sha256": "aee2cfefbbe200b93b54d9239195180b6d6f8d06ef7b0e5a07f34f935f5bb25a"
+    },
+    {
+      "slot": "material-2",
+      "basis": "cpu_limit",
+      "delivered": 0,
+      "score": null,
+      "installed": 0,
+      "replayed_actions": 2902,
+      "result_sha256": "6ce656bcf672e65d1e96f4c4f3d6e9c639dd3a9f7f7a90a99ba8055a02531570"
+    },
+    {
+      "slot": "neural-2",
+      "basis": "cpu_limit",
+      "delivered": 0,
+      "score": null,
+      "installed": 0,
+      "replayed_actions": 1778,
+      "result_sha256": "22a55eacf236237844a50a45a6239b0184fbd9762bc6c466a1791180124dcc32"
+    },
+    {
+      "slot": "material-3",
+      "basis": "supplement",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 3439,
+      "result_sha256": "4beebb3ac840ca23fea05d27b6ff8a83c27408b1ba71c851d88293c93d44700f"
+    },
+    {
+      "slot": "neural-3",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 2249,
+      "result_sha256": "d54826476e1824f7f04fd4bed7b5d3d6a07af14aea96f2facfec962f38395836"
+    },
+    {
+      "slot": "material-4",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 4482,
+      "result_sha256": "f1dd5155263559e6ba3cd8074c54c0bf0139095aa735fb0b9a04c039853007d8"
+    },
+    {
+      "slot": "panel-01",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 4130,
+      "result_sha256": "c9f4e6c29d7267182fea9c5cb0d9c79d1e09e8d35c4b5b3efae854ce7a026e2d"
+    },
+    {
+      "slot": "panel-02",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 2140,
+      "result_sha256": "c242fd23147c443c474bfd6db07cbf65c149c3cf7f18cd660afccea4d5e54587"
+    },
+    {
+      "slot": "panel-03",
+      "basis": "incomplete_usage",
+      "delivered": 0,
+      "score": null,
+      "installed": 0,
+      "replayed_actions": 2511,
+      "result_sha256": "a87e310e5b6b302bd65cfd0581367757a0dd8f22a524acfae151f235954cca5a"
+    },
+    {
+      "slot": "panel-04",
+      "basis": "incomplete_usage",
+      "delivered": 0,
+      "score": null,
+      "installed": 0,
+      "replayed_actions": 2438,
+      "result_sha256": "660e8e90bbc2eef96b278fededcf9c262c6abd5467b4dc7dad315c12f1d5a034"
+    },
+    {
+      "slot": "panel-05",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 3781,
+      "result_sha256": "6cdf58abe9c9886fbe54564e02dfaafd4c015c053f1989b44efcdd311eef6771"
+    },
+    {
+      "slot": "panel-06",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 3204,
+      "result_sha256": "c7ec2cd7e56c1b1d60ea517cfdfc3f8003989a124083dca41c3b0efe8c99965a"
+    },
+    {
+      "slot": "panel-07",
+      "basis": "incomplete_usage",
+      "delivered": 0,
+      "score": null,
+      "installed": 0,
+      "replayed_actions": 3318,
+      "result_sha256": "46860b66b2be8fd9f212707daaaa6dc1447842be763b3ac346b52012552e8ef0"
+    },
+    {
+      "slot": "panel-08",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 4292,
+      "result_sha256": "edc139c6c5c94bddbca2f5c37648ce7d002ceb71b88e232342a5a43589850f93"
+    },
+    {
+      "slot": "panel-09",
+      "basis": "incomplete_usage",
+      "delivered": 0,
+      "score": null,
+      "installed": 0,
+      "replayed_actions": 2563,
+      "result_sha256": "e4a08998ffb987390c527c45fa64c7cdb6ef0fce68ba00b3e5884946216dd4f1"
+    },
+    {
+      "slot": "panel-10",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 2821,
+      "result_sha256": "b90013c5214a581c8001c0d153db6a9fcfa0be0503e0619472b33b2cfcff9a78"
+    },
+    {
+      "slot": "panel-11",
+      "basis": "incomplete_usage",
+      "delivered": 0,
+      "score": null,
+      "installed": 0,
+      "replayed_actions": 1740,
+      "result_sha256": "91cb9117db41511df08ecd1a4dc65443fc5a9d8a9fc63f0115f37ac0cd43e0a9"
+    },
+    {
+      "slot": "panel-12",
+      "basis": "incomplete_usage",
+      "delivered": 0,
+      "score": null,
+      "installed": 0,
+      "replayed_actions": 1080,
+      "result_sha256": "66a934b54bc9562733084a01c7d488d9bb9f137dd3dd5b05da9cc4267d623cec"
+    },
+    {
+      "slot": "panel-13",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 2570,
+      "result_sha256": "dbb3ccc9b74cee3f9b64cd8a736bd223964e4f018c26ac4284a49e8f962ed1a8"
+    },
+    {
+      "slot": "panel-14",
+      "basis": "supplement",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 2273,
+      "result_sha256": "bfecda60b682574e62f116bc3fa46fc0977d914d38f6dc660a23a9fb7d1f17a5"
+    },
+    {
+      "slot": "panel-15",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 2835,
+      "result_sha256": "a459fd2e42892c05f9f52a9a05c6fbc33d737e00eb24a5ac421f2d675509184f"
+    },
+    {
+      "slot": "pilot-01",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 3588,
+      "result_sha256": "15a3c50d98937be44f8ca780c1f59fb7b0cd8adc7affffccdb8bacad747f8624"
+    },
+    {
+      "slot": "pilot-02",
+      "basis": "supplement",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 5226,
+      "result_sha256": "a35dca35921472c59d5218e49c97da47aaefb3105590324d46009df3f958788a"
+    },
+    {
+      "slot": "pilot-03",
+      "basis": "original",
+      "delivered": 0,
+      "score": 0,
+      "installed": 0,
+      "replayed_actions": 2982,
+      "result_sha256": "ac1c4c56ace2bc3545e76827ba750621523b5e4404888683ca9985cc8b5a873d"
+    }
+  ],
+  "control": {
+    "condition": "F",
+    "delivered": 0,
+    "result_sha256": "1d01ef67ecb2fec19c0da5361dcb095a233711082dcb977e6f6b7063d9d19a60"
+  }
+}

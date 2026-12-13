@@ -1,4 +1,4 @@
-"""Rebuild the release scorecard from individual accepted sessions (no model calls)."""
+"""Rebuild published results from the release ledgers without model calls."""
 import argparse
 import json
 from pathlib import Path
@@ -98,8 +98,36 @@ def opus_pilot_score(ledger):
     return sum(row["delivered"] for row in rows), len(rows)
 
 
+def deepseek_delivery(ledger):
+    """Validate one physical outcome per scheduled slot, independently of score eligibility."""
+    if (ledger["model"], ledger["effort"], ledger["condition"], ledger["worlds"], ledger["unit"]) != (
+        "deepseek-v4-pro:0813", "max", "M", 19, "scheduled slot"
+    ):
+        raise ValueError("Unexpected DeepSeek metadata.")
+    expected = {f"{group}-{i:02}" for group, n in (("panel", 15), ("pilot", 3)) for i in range(1, n + 1)}
+    expected.update(f"{w}-{i}" for w, n in (("material", 4), ("neural", 3)) for i in range(1, n + 1))
+    rows = ledger["slots"]
+    if len(rows) != 25 or {r["slot"] for r in rows} != expected:
+        raise ValueError("Expected one DeepSeek outcome per M slot.")
+    if len({r["result_sha256"] for r in rows}) != len(rows):
+        raise ValueError("Duplicate DeepSeek terminal receipt.")
+    for r in rows:
+        outcome, score, count = r["delivered"], r["score"], r["installed"]
+        if type(outcome) is not int or outcome not in (0, 1):
+            raise ValueError("Missing or invalid delivery.")
+        if type(count) is not int or not 0 <= count <= 8 or (outcome and count != 8):
+            raise ValueError("Invalid installation count.")
+        if r["basis"] in ("original", "supplement"):
+            if type(score) is not int or score != outcome:
+                raise ValueError("Scored session disagrees with delivery.")
+        elif r["basis"] not in ("cpu_limit", "incomplete_usage") or score is not None or outcome:
+            raise ValueError("Unexpected status or score for an unscored stop.")
+    wins = sum(r["delivered"] for r in rows)
+    return {"successes": wins, "slots": len(rows), "percent": 100 * wins / len(rows)}
+
+
 def publication_scores(historical):
-    """Compute each model's current pool directly from its scored session ledger."""
+    """Recount scored sessions and the DeepSeek slot outcomes from their respective ledgers."""
     astra = historical["conditions"]["M"]
     opus = json.loads((HERE / "opus-m.json").read_bytes())
     matched_rows()  # Validates Opus metadata, unique worlds and binary deliveries.
@@ -109,8 +137,10 @@ def publication_scores(historical):
     opus_sessions = pilot_sessions + len(opus["sessions"]) + sum(count for _, count in repeats.values())
     counts = {"Astra 6.0 Max": (astra["successes"], astra["sessions"]),
               "Claude Opus 5.5 Max": (opus_wins, opus_sessions)}
-    return {name: {"successes": wins, "scored": n, "percent": 100 * wins / n}
-            for name, (wins, n) in counts.items() if n}
+    scores = {name: {"successes": wins, "scored": n, "percent": 100 * wins / n}
+              for name, (wins, n) in counts.items() if n}
+    scores["DeepSeek V4 Pro Max"] = deepseek_delivery(json.loads((HERE / "deepseek-m.json").read_bytes()))
+    return scores
 
 
 if __name__ == "__main__":
@@ -126,7 +156,7 @@ if __name__ == "__main__":
         readme = (HERE.parent / "README.md").read_text()
         section = readme.split("## M benchmark scores", 1)[1].split("\n## ", 1)[0]
         table = [line for line in section.splitlines() if line.startswith("| ")][1:]
-        expected = [f"| {model} | **{row['percent']:g}%** | {row['successes']}/{row['scored']} |"
+        expected = [f"| {model} | **{row['percent']:g}%** | {row['successes']}/{row.get('slots', row.get('scored'))} |"
                     for model, row in pooled.items()]
         if table != expected:
             raise SystemExit("Headline scores differ from the session ledgers.")

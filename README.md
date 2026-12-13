@@ -35,14 +35,15 @@ In the main condition, **M**, the agent learns how four neurons can interact. It
 
 ## M benchmark scores
 
-A model succeeds when it builds all eight working controllers within the session budget. Its M score is the percentage of its audited, scored M sessions that succeeded. Count each fresh session once, including independent repeats on the same world. A resumed session keeps its original identity.
+A model succeeds when it builds all eight working controllers within budget. The M score shows how often it succeeded across 25 scheduled slots on 19 worlds.
 
-| Model | M score | Successful / scored sessions |
+| Model | M score | Successful / scheduled slots |
 |---|---:|---:|
 | Astra 6.0 Max | **8%** | 2/25 |
 | Claude Opus 5.5 Max | **0%** | 0/25 |
+| DeepSeek V4 Pro Max | **0%** | 0/25 |
 
-Both models completed the same 25 M slots across 19 worlds. Each scored 0/15 on the matched panel and 0/3 on the original pilots. On the remaining world, each had four material-worded attempts and three neural-worded attempts. Astra delivered once in each wording. Its first success prompted the six further attempts. Opus installed zero devices in all seven attempts there and in its three pilots, the last of which finished December 9, 2026. [Scoring method](docs/method.md#publication-score) · [Pilot outcomes](evidence/opus-m-pilots.json) · [Same-world repeats](docs/method.md#same-world-repeats)
+All three models delivered 0/15 on the panel and 0/3 on the pilots. On the repeated world, Astra delivered twice in seven attempts, once in each wording. Opus and DeepSeek delivered none. [Scoring method](docs/method.md#publication-score) · [Opus pilots](evidence/opus-m-pilots.json) · [DeepSeek results](evidence/deepseek-m.json) · [Same-world repeats](docs/method.md#same-world-repeats)
 
 ## Verify the published results
 
@@ -58,6 +59,6 @@ The first command checks the simulation, the nine participant prompts and the re
 
 ## Citation
 
-Xu, Y. (2026). *Solving Virtual Brain* (Version 1.3.1) [Benchmark software]. [v1.3.1 release](https://github.com/BeibaiDraco/scientific-worlds-benchmark/releases/tag/v1.3.1).
+Xu, Y. (2026). *Solving Virtual Brain* (Version 1.3.2) [Benchmark software]. [v1.3.2 release](https://github.com/BeibaiDraco/scientific-worlds-benchmark/releases/tag/v1.3.2).
 
 [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)

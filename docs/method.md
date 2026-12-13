@@ -4,9 +4,11 @@ A session earns one point when all eight devices meet their targets on all 100,0
 
 ## Publication score
 
-The headline gives one M delivery percentage per model. Divide its successful M sessions by all of its audited, scored M sessions. A valid zero counts. Each fresh repeat on the same world counts once. A continuation with its original budget also counts once across the interruption. An unresolved outcome is listed separately and contributes to neither count. A model with no scored sessions has no percentage.
+The headline counts deliveries across the same 25 scheduled M slots on 19 worlds. Each model has 15 panel slots, three pilot slots and seven slots on the world selected after Astra’s first success. Those seven use four material and three neural descriptions. A continuation stays in its original slot. For scored-session rates, divide deliveries by audited sessions with a valid score. Unresolved attempts stay outside that denominator. Astra and Opus each have 25 scored sessions. [Astra ledger](../evidence/sessions.json) · [Opus panel](../evidence/opus-m.json) · [Opus pilots](../evidence/opus-m-pilots.json) · [Opus repeats](../evidence/opus-m-repeats.json) · [Recompute](../evidence/report.py)
 
-Each model completed 25 M sessions on the same 19 worlds. Each had one session on each of 15 panel worlds, one on each of three pilot worlds, and seven on the world selected after Astra's first success. The seven attempts comprise four material-worded and three neural-worded sessions. The denominator counts sessions, so the selected world has seven entries. [Astra session ledger](../evidence/sessions.json) · [Opus panel](../evidence/opus-m.json) · [Opus pilots](../evidence/opus-m-pilots.json) · [Opus repeats](../evidence/opus-m-repeats.json) · [Recompute the score](../evidence/report.py)
+## DeepSeek V4 Pro
+
+DeepSeek V4 Pro Max (OpenCode via Ollama) delivered **0/25 (0%)**. The [slot ledger](../evidence/deepseek-m.json) counts one replayed outcome per slot. It preserves the scores for 14 originals and three independent supplements. Two CPU stops and six continuations with incomplete usage retain null scores. All eight ended without delivery. The separate F control was 0/1.
 
 ## Three original pilot worlds
 

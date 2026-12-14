@@ -42,8 +42,10 @@ A model succeeds when it builds all eight working controllers within budget. The
 | Astra 6.0 Max | **8%** | 2/25 |
 | Claude Opus 5.5 Max | **0%** | 0/25 |
 | DeepSeek V4 Pro Max | **0%** | 0/25 |
+| GLM 5.3 Max | **0%** | 0/25 |
+| Grok 4.7 xhigh | **0%** | 0/25 |
 
-All three models delivered 0/15 on the panel and 0/3 on the pilots. On the repeated world, Astra delivered twice in seven attempts, once in each wording. Opus and DeepSeek delivered none. [Scoring method](docs/method.md#publication-score) · [Opus pilots](evidence/opus-m-pilots.json) · [DeepSeek results](evidence/deepseek-m.json) · [Same-world repeats](docs/method.md#same-world-repeats)
+Both deliveries came on the repeated world. [Scoring method](docs/method.md#publication-score) · [Opus pilots](evidence/opus-m-pilots.json) · [DeepSeek](evidence/deepseek-m.json) · [GLM](evidence/glm-m.json) · [Grok](evidence/grok-m.json) · [Same-world repeats](docs/method.md#same-world-repeats)
 
 ## Verify the published results
 
@@ -59,6 +61,6 @@ The first command checks the simulation, the nine participant prompts and the re
 
 ## Citation
 
-Xu, Y. (2026). *Solving Virtual Brain* (Version 1.3.2) [Benchmark software]. [v1.3.2 release](https://github.com/BeibaiDraco/scientific-worlds-benchmark/releases/tag/v1.3.2).
+Xu, Y. (2026). *Solving Virtual Brain* (Version 1.3.3) [Benchmark software]. [v1.3.3 release](https://github.com/BeibaiDraco/scientific-worlds-benchmark/releases/tag/v1.3.3).
 
 [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)

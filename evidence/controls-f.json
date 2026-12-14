@@ -1,0 +1,34 @@
+{
+  "condition": "F",
+  "unit": "one separate control per model",
+  "controls": [
+    {
+      "model": "deepseek",
+      "delivered": 0,
+      "score": 0,
+      "stop": "generation_cap",
+      "result_sha256": "1d01ef67ecb2fec19c0da5361dcb095a233711082dcb977e6f6b7063d9d19a60"
+    },
+    {
+      "model": "grok",
+      "delivered": 0,
+      "score": null,
+      "stop": "generation_overrun",
+      "result_sha256": "9908584b30ee34bd827402db11d7fccc639324576c0efea6f11adad4b14eab6c"
+    },
+    {
+      "model": "glm",
+      "delivered": 0,
+      "score": 0,
+      "stop": "generation_cap",
+      "result_sha256": "3dd26c1cb58182c88bb1673f539357f94f0684db05a5efed7309728a72f30431"
+    },
+    {
+      "model": "claude",
+      "delivered": 0,
+      "score": null,
+      "stop": "generation_overrun",
+      "result_sha256": "dd765c93d8f829dac7b2ed9c689b1abafba1af7c59a744068b989eaf86403341"
+    }
+  ]
+}

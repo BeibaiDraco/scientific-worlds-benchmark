@@ -8,7 +8,21 @@ The headline counts deliveries across the same 25 scheduled M slots on 19 worlds
 
 ## DeepSeek V4 Pro
 
-DeepSeek V4 Pro Max (OpenCode via Ollama) delivered **0/25 (0%)**. The [slot ledger](../evidence/deepseek-m.json) counts one replayed outcome per slot. It preserves the scores for 14 originals and three independent supplements. Two CPU stops and six continuations with incomplete usage retain null scores. All eight ended without delivery. The separate F control was 0/1.
+DeepSeek V4 Pro Max (OpenCode via Ollama) delivered **0/25 (0%)**. The [slot ledger](../evidence/deepseek-m.json) counts one replayed outcome per slot. It preserves the scores for 14 originals and three independent supplements. Six continuations lack usage receipts, including one that hit the CPU limit. Two other slots stopped at the CPU limit. All eight scores remain null. The separate F control was 0/1.
+
+## GLM 5.3 and Grok 4.7
+
+[GLM 5.3 Max](../evidence/glm-m.json) and [Grok 4.7 xhigh](../evidence/grok-m.json) each delivered **0/25 (0%)** in OpenCode. Across DeepSeek, GLM and Grok, 40 slots have a valid zero score and 35 retain a null score. A separate replacement attempt can supply a slot’s outcome once. An interrupted original keeps its null score. Missing usage remains unknown.
+
+| Model | Scored originals | Scored replacements | Unscored slots |
+|---|---:|---:|---:|
+| DeepSeek V4 Pro | 14 | 3 | 8 |
+| GLM 5.3 | 22 | 1 | 2 |
+| Grok 4.7 | 0 | 0 | 25 |
+
+Two GLM replacements lack usage receipts. Grok exceeded the generation limit in 24 slots and ran out of time in one. Eight Grok slots also lack some usage receipts. No strict within-budget rate can be estimated for Grok. The three models each delivered 0/15 on the panel, 0/3 on the pilots and 0/7 on the repeated world.
+
+The [separate F controls](../evidence/controls-f.json) cover one shared world per model. None delivered. DeepSeek and GLM scored zero. Grok and Claude exceeded the generation limit and retain null scores. Both reported Claude totals exceed the limit. The exact count remains unknown. These controls contribute no M slots.
 
 ## Three original pilot worlds
 
